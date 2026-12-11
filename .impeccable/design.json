@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-01T00:00:00Z",
-  "title": "Design System: cyqo",
+  "title": "Design System: homeek",
   "extensions": {
     "colorMeta": {
       "rider-yellow": {
@@ -892,7 +892,7 @@
   ],
   "narrative": {
     "northStar": "The Receiver Tuned to a Road",
-    "overview": "cyqo is built as a Braun hi-fi panel, the direction the owner pinned as \"as if Dieter Rams designed it\". The app is a lacquered instrument body in two finishes, off-white and anthracite, and every live signal sits behind one black glass window that is the same in both. The rider is the pointer on the scale: holding target power is holding the yellow needle on centre. Everything outside the glass is fascia: flat keys, recessed fields, round lamps, lowercase legends, hairline dividers.\n\nThe system is quiet so the reading can be loud. There is one typeface, one numeral weight, no shadow, no gradient fill, no icon set and no decorative colour. Hue appears only when it means something, and each hue means one thing. Density follows the instrument: the glass is tiled edge to edge in cells separated by 1px engraved lines; the body around it is sparse, with content held to a readable measure.\n\nThe screen is read from a phone on the bars up to a TV across the room, mid-effort. Legibility at distance is a product requirement, so the ride view takes the whole viewport while riding and its numerals size from their own cell.",
+    "overview": "homeek is built as a Braun hi-fi panel, the direction the owner pinned as \"as if Dieter Rams designed it\". The app is a lacquered instrument body in two finishes, off-white and anthracite, and every live signal sits behind one black glass window that is the same in both. The rider is the pointer on the scale: holding target power is holding the yellow needle on centre. Everything outside the glass is fascia: flat keys, recessed fields, round lamps, lowercase legends, hairline dividers.\n\nThe system is quiet so the reading can be loud. There is one typeface, one numeral weight, no shadow, no gradient fill, no icon set and no decorative colour. Hue appears only when it means something, and each hue means one thing. Density follows the instrument: the glass is tiled edge to edge in cells separated by 1px engraved lines; the body around it is sparse, with content held to a readable measure.\n\nThe screen is read from a phone on the bars up to a TV across the room, mid-effort. Legibility at distance is a product requirement, so the ride view takes the whole viewport while riding and its numerals size from their own cell.",
     "keyCharacteristics": [
       "One black glass window carries every live signal, in both finishes.",
       "Colour is code: yellow is the rider, green is on, red is stop or over, blue is under.",

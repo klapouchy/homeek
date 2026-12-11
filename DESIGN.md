@@ -1,5 +1,5 @@
 ---
-name: cyqo
+name: homeek
 description: A receiver tuned to a road. Braun hi-fi panel for riding real GPX routes indoors.
 colors:
   rider-yellow: "#f2c200"
@@ -218,13 +218,13 @@ components:
     padding: "12px 16px"
 ---
 
-# Design System: cyqo
+# Design System: homeek
 
 ## Overview
 
 **Creative North Star: "The Receiver Tuned to a Road"**
 
-cyqo is built as a Braun hi-fi panel, the direction the owner pinned as "as if Dieter Rams designed it". The app is a lacquered instrument body in two finishes, off-white and anthracite, and every live signal sits behind one black glass window that is the same in both. The rider is the pointer on the scale: holding target power is holding the yellow needle on centre. Everything outside the glass is fascia: flat keys, recessed fields, round lamps, lowercase legends, hairline dividers.
+homeek is built as a Braun hi-fi panel, the direction the owner pinned as "as if Dieter Rams designed it". The app is a lacquered instrument body in two finishes, off-white and anthracite, and every live signal sits behind one black glass window that is the same in both. The rider is the pointer on the scale: holding target power is holding the yellow needle on centre. Everything outside the glass is fascia: flat keys, recessed fields, round lamps, lowercase legends, hairline dividers.
 
 The system is quiet so the reading can be loud. There is one typeface, one numeral weight, no shadow, no gradient fill, no icon set and no decorative colour. Hue appears only when it means something, and each hue means one thing. Density follows the instrument: the glass is tiled edge to edge in cells separated by 1px engraved lines; the body around it is sparse, with content held to a readable measure.
 

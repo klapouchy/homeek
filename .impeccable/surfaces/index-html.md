@@ -5,7 +5,7 @@ primary_target: "index.html"
 related_targets: []
 ---
 
-# Surface brief: cyqo app (index.html)
+# Surface brief: homeek app (index.html)
 
 Scope: the whole single-file app (Routes, Ride, Rides, ride detail / finish, Settings, dialogs, phone remote). Visitor mode: Operate.
 
@@ -15,7 +15,7 @@ Constraints: single HTML file, no build, no network requests for assets; storage
 
 ## Direction contract
 
-THESIS: cyqo is a receiver tuned to a road. The rider is the pointer on the scale; holding target power is holding the needle on centre. Refuses the category default of equal-weight dashboard cards and the gamified neon cockpit.
+THESIS: homeek is a receiver tuned to a road. The rider is the pointer on the scale; holding target power is holding the needle on centre. Refuses the category default of equal-weight dashboard cards and the gamified neon cockpit.
 
 OWN-WORLD: Braun hi-fi panel (regie / audio 310). Lacquered body in two finishes (off-white, anthracite); every live signal sits behind one black glass window; hairline engraved dividers; lowercase grotesque legends; flat rectangular push keys with 2px corners; round lamps. Colour is code only: yellow is the rider (pointer, needle, the go key), green is on, red is stop or alarm, blue is under. The gradient ramp colours the road and nothing else. System grotesque, tabular figures.
 
@@ -99,7 +99,7 @@ Rides, select mode (2026-12-01). Owner's request: "add ability o delete rides"; 
 Languages (2026-12-02). Owner's request: "add translations into english and polish - simplify the language - automatically guess language".
 
 - Every string exists in English and Polish; the language is guessed from the browser and can be set in Settings, App, language (the page reloads).
-- English copy was simplified: short sentences, one idea each, plain verbs ("Can't connect", "Rides save by themselves"). Headings changed with it: "Rider" is "You and your bike", "Your pacing guide" is "Your power targets", "How the trainer is controlled" is "How cyqo controls the trainer".
+- English copy was simplified: short sentences, one idea each, plain verbs ("Can't connect", "Rides save by themselves"). Headings changed with it: "Rider" is "You and your bike", "Your pacing guide" is "Your power targets", "How the trainer is controlled" is "How homeek controls the trainer".
 - Polish is informal, with no gendered verb forms. Terms are fixed: jazda, trasa, podjazd, moc, cel, tętno, kadencja, nachylenie, trenażer, rekord, duch, obciążenie.
 - Layout changes made for Polish: on phones the section selector uses 14px type and tighter padding so "ustawienia" fits; the ride stat "climbed" is "w górę"; the heart-rate axis reads "200/min".
 
@@ -123,7 +123,7 @@ Media: radio, favourites, fresher lists (2026-12-02). Owner's words are quoted i
 - The first topic of every source is the one that changes by itself; fixed subjects follow it.
 - A live station shows "live" after its name and has no resume position.
 - World radio is the only source that can carry adverts. Its line, its list footer and the note under the sources all say so.
-- Radio globe is the Radiocast site in a frame that fills the panel under the bar. It is the one place where another product's look appears inside cyqo; the bar above it and the source line below it stay cyqo's own and name the site.
+- Radio globe is the Radiocast site in a frame that fills the panel under the bar. It is the one place where another product's look appears inside homeek; the bar above it and the source line below it stay homeek's own and name the site.
 - On phones the kind bank is hidden once a source is open, to leave room for the list.
 
 Shadow rider (2026-12-02). Owner's words are quoted in PRODUCT.md.
@@ -146,4 +146,4 @@ What was wrong: seven blocks in two columns of equal row height, so the eye zig-
 
 Media keys on the phone remote (2026-12-02). Under the ride keys, below an ink rule: the source as a legend, the title, a row of three keys (previous, play or pause, next), the volume stepper in the same form as the difficulty stepper, then the favourites as full-width keys with the source under the name. The play key is a plain key: yellow stays with the ride start key alone.
 
-Media line-up (2026-12-02). ARTE, ARTE Concert and Vimeo items open in the provider's own player, in a frame that fills the panel between cyqo's bar (back key, title, star) and cyqo's source line. The source line names the provider and says "shown in its own player". Settings rows use the class `pref`; `opt` belongs to the optional ride controls and must not be reused.
+Media line-up (2026-12-02). ARTE, ARTE Concert and Vimeo items open in the provider's own player, in a frame that fills the panel between homeek's bar (back key, title, star) and homeek's source line. The source line names the provider and says "shown in its own player". Settings rows use the class `pref`; `opt` belongs to the optional ride controls and must not be reused.
