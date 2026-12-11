@@ -61,6 +61,7 @@ Runs entirely in the browser as one HTML file. No account, no server, no subscri
 ## Brand Commitments
 
 - Name: **homeek** (renamed from cyqo on 2026-12-11).
+- Logo (2026-12-11): a hamster in an open wheel, line drawn, supplied by the owner as an image and redrawn as SVG strokes in the ink colour so it follows the light and dark themes. It sits before the name in the header and on the phone remote, is the favicon (dark line on an off-white tile), and is `logo.svg` for the README.
 - Visual direction pinned by the owner on 2026-11-30, verbatim: "redesing it as if dieter rams designed it".
 - Asked which current identity elements are binding (black dot mark, gradient colour ramp, copy voice, Scenic view), the owner ticked no option and typed the Rams instruction instead. None was named as binding, so none is recorded as a brand commitment. *Interpretation (not the owner's words):* the gradient-to-colour encoding, the copy voice and the Scenic view are kept as product content and function, and may be restyled.
 
