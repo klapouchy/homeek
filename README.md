@@ -1,3 +1,5 @@
+<img src="logo.svg" width="120" height="120" alt="homeek logo: a hamster in an open wheel">
+
 # homeek
 
 An indoor training app for smart trainers (built for Garmin Tacx) that runs entirely in the browser.
