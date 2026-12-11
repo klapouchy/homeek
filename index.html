@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" id="themeColor" content="#f2f4f2">
-<title>cyqo</title>
+<title>homeek</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23161717'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23f2c200'/%3E%3C/svg%3E">
 <script>try{var t=JSON.parse(localStorage.getItem('fv.settings')||'{}').theme||'auto';document.documentElement.dataset.theme=t==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t}catch(e){document.documentElement.dataset.theme='light'}
 try{var sl=JSON.parse(localStorage.getItem('fv.settings')||'{}').lang,nl=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en'],gl='en';for(var il=0;il<nl.length;il++){var cl=String(nl[il]).slice(0,2).toLowerCase();if(cl==='pl'||cl==='en'){gl=cl;break}}document.documentElement.lang=sl==='pl'||sl==='en'?sl:gl}catch(e){document.documentElement.lang='en'}</script>
@@ -636,7 +636,7 @@ dialog .row{display:flex;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s5);justi
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#" id="brand" aria-label="cyqo home" data-pl-aria-label="cyqo, strona startowa">cyqo</a>
+  <a class="brand" href="#" id="brand" aria-label="homeek home" data-pl-aria-label="homeek, strona startowa">homeek</a>
   <nav class="seg" aria-label="Sections" data-pl-aria-label="Sekcje">
     <button data-view="routes" class="on" aria-current="page" data-pl="start">home</button>
     <button data-view="ride" data-pl="jazda">ride</button>
@@ -835,7 +835,7 @@ dialog .row{display:flex;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s5);justi
       <ul class="copies" id="copies"></ul>
       <h3 data-pl="Folder danych">Data folder</h3>
       <div id="fsBox">
-        <p class="muted measure" data-pl="Wybierz folder. cyqo zapisuje w nim każdą jazdę, zaimportowaną trasę i ustawienia jako zwykłe pliki i wczytuje je przy starcie. Gdy dane przeglądarki zostaną wyczyszczone, nic nie przepada. Umieść folder w iCloud Drive albo Dropboxie, żeby korzystać z niego na kilku komputerach.">Choose a folder. cyqo saves every ride, imported route and setting there as plain files, and reads them when it starts. If the browser's data is cleared, nothing is lost. Put the folder in iCloud Drive or Dropbox to use it on more than one computer.</p>
+        <p class="muted measure" data-pl="Wybierz folder. homeek zapisuje w nim każdą jazdę, zaimportowaną trasę i ustawienia jako zwykłe pliki i wczytuje je przy starcie. Gdy dane przeglądarki zostaną wyczyszczone, nic nie przepada. Umieść folder w iCloud Drive albo Dropboxie, żeby korzystać z niego na kilku komputerach.">Choose a folder. homeek saves every ride, imported route and setting there as plain files, and reads them when it starts. If the browser's data is cleared, nothing is lost. Put the folder in iCloud Drive or Dropbox to use it on more than one computer.</p>
         <div class="row"><span class="st" id="fsLamp"><i></i><span id="fsState" data-pl="nie wybrano folderu">no folder chosen</span></span></div>
         <div class="row"><button class="btn" id="fsPick" data-pl="wybierz folder danych">choose data folder</button><button class="btn" id="fsAllow" hidden data-pl="połącz ponownie">reconnect</button><button class="btn ghost" id="fsStop" hidden data-pl="przestań używać">stop using it</button></div>
       </div>
@@ -854,11 +854,11 @@ dialog .row{display:flex;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s5);justi
       </section>
       <section class="set" id="set-help">
         <h2 tabindex="-1" data-pl="Jak to działa">How it works</h2>
-        <h3 data-pl="Jak cyqo steruje trenażerem">How cyqo controls the trainer</h3>
+        <h3 data-pl="Jak homeek steruje trenażerem">How homeek controls the trainer</h3>
         <div class="prose">
           <p data-pl="<b>Tryb Sim</b> co sekundę wysyła do trenażera nachylenie drogi, więc czuć ją jak prawdziwą. To ty decydujesz, jak mocno jechać, a cel na ekranie pokazuje, ile trzymać. <b>Trudność trenażera</b> zmienia, jak stromo czuć podjazd (100% = prawdziwe nachylenie). Prędkość i dystans zawsze liczą się z prawdziwego nachylenia.">In <b>Sim mode</b> the trainer gets the gradient of the road every second, so it feels like the real road. You choose how hard to ride, and the target on screen shows what to hold. <b>Trainer difficulty</b> changes how steep the trainer feels (100% = the real gradient). Speed and distance always use the real gradient.</p>
           <p data-pl="W <b>trybie ERG</b> trenażer sam trzyma moc z planu, na każdym przełożeniu. <b>Intensywność</b> podnosi albo obniża cały plan.">In <b>ERG mode</b> the trainer holds the plan's target watts for you, in any gear. <b>Intensity</b> raises or lowers the whole plan.</p>
-          <p data-pl="cyqo łączy się z trenażerami Tacx przez standardowy Bluetooth (FTMS). Starsze modele używają Tacx FE-C przez Bluetooth. Najpierw zamknij Zwift, Tacx Training i aplikacje Garmin: trenażer słucha tylko jednej aplikacji naraz.">cyqo talks to Tacx trainers over standard Bluetooth (FTMS). Older trainers use Tacx FE-C over Bluetooth. Close Zwift, Tacx Training and Garmin apps first: a trainer listens to one app at a time.</p>
+          <p data-pl="homeek łączy się z trenażerami Tacx przez standardowy Bluetooth (FTMS). Starsze modele używają Tacx FE-C przez Bluetooth. Najpierw zamknij Zwift, Tacx Training i aplikacje Garmin: trenażer słucha tylko jednej aplikacji naraz.">homeek talks to Tacx trainers over standard Bluetooth (FTMS). Older trainers use Tacx FE-C over Bluetooth. Close Zwift, Tacx Training and Garmin apps first: a trainer listens to one app at a time.</p>
         </div>
         <h3 data-pl="Klawisze podczas jazdy">Keys while riding</h3>
         <dl class="keymap">
@@ -3672,7 +3672,7 @@ function paintSetup() {
   $$('#suKnow button').forEach(b => press(b, b.dataset.k === suKnow)); $$('#suLevel button').forEach(b => press(b, b.dataset.k === suLvl));
   $('#suFtpBox').hidden = suKnow !== 'yes'; $('#suLevelBox').hidden = suKnow !== 'no';
   const w = num($('#suW').value), wOk = w >= 30 && w <= 250, f = num($('#suFtp').value), est = suLvl && wOk ? Math.round(w * +suLvl / 5) * 5 : 0;
-  $('#suNote').textContent = suKnow === 'no' ? (est ? tl(`Estimated FTP: ${est} W. FTP is the power you can hold for about an hour. The FTP test will measure it and replace this number.`, `Szacowane FTP: ${est} W. FTP to moc, którą utrzymasz przez około godzinę. Test FTP je zmierzy i zastąpi tę liczbę.`) : tl('Type your weight and pick how much you ride. cyqo will estimate your FTP.', 'Wpisz wagę i wybierz, ile jeździsz. cyqo oszacuje twoje FTP.')) : suKnow === 'yes' ? tl('FTP is the power you can hold for about an hour.', 'FTP to moc, którą utrzymasz przez około godzinę.') : '';
+  $('#suNote').textContent = suKnow === 'no' ? (est ? tl(`Estimated FTP: ${est} W. FTP is the power you can hold for about an hour. The FTP test will measure it and replace this number.`, `Szacowane FTP: ${est} W. FTP to moc, którą utrzymasz przez około godzinę. Test FTP je zmierzy i zastąpi tę liczbę.`) : tl('Type your weight and pick how much you ride. homeek will estimate your FTP.', 'Wpisz wagę i wybierz, ile jeździsz. homeek oszacuje twoje FTP.')) : suKnow === 'yes' ? tl('FTP is the power you can hold for about an hour.', 'FTP to moc, którą utrzymasz przez około godzinę.') : '';
   $('#suSave').disabled = !(wOk && (suKnow === 'yes' ? f >= 50 && f <= 600 : suKnow === 'no' && est > 0));
   return est;
 }
@@ -4353,7 +4353,7 @@ async function pullStrava() {
     }
     renderRides(); renderRoutes();
     const more = todo.length - got;
-    toast(!found.length ? tl('Strava has no rides posted from cyqo.', 'Na Stravie nie ma jazd opublikowanych z cyqo.') : !todo.length ? tl('Every cyqo ride on Strava is already here.', 'Wszystkie jazdy cyqo ze Stravy już tu są.')
+    toast(!found.length ? tl('Strava has no rides posted from homeek.', 'Na Stravie nie ma jazd opublikowanych z homeek.') : !todo.length ? tl('Every homeek ride on Strava is already here.', 'Wszystkie jazdy homeek ze Stravy już tu są.')
       : tl(`Got ${got} ${got === 1 ? 'ride' : 'rides'} back from Strava.`, `Pobrano ze Stravy ${got} ${plur(got, '', '', 'jazdę', 'jazdy', 'jazd')}.`) + (more > 0 ? ' ' + tl(`${more} more are waiting: press again in 15 minutes, Strava limits how fast this can go.`, `Czeka jeszcze ${more}: naciśnij ponownie za 15 minut, Strava ogranicza tempo.`) : ''), 7000);
   } catch (e) { toast(e.message, 8000); renderRides(); }
   pulling = false;
@@ -4444,7 +4444,7 @@ function show(v) {
   $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
   if (v !== 'rides' && selMode) { selMode = false; sel.clear(); }
   if (was && was.id !== 'v-' + v) window.scrollTo(0, 0);
-  document.title = v === 'routes' ? 'cyqo' : `cyqo · ${({ ride: tl('ride', 'jazda'), detail: tl('ride', 'jazda'), rides: tl('rides', 'jazdy'), settings: tl('settings', 'ustawienia'), route: tl('route', 'trasa') })[v] || v}`;
+  document.title = v === 'routes' ? 'homeek' : `homeek · ${({ ride: tl('ride', 'jazda'), detail: tl('ride', 'jazda'), rides: tl('rides', 'jazdy'), settings: tl('settings', 'ustawienia'), route: tl('route', 'trasa') })[v] || v}`;
   syncChrome();
   if (v === 'ride') requestAnimationFrame(() => render(true)); if (v === 'routes') { renderRoutes(); if (was && was.id === 'v-route') window.scrollTo(0, homeScroll); } if (v === 'route') requestAnimationFrame(drawDetail); if (v === 'rides') renderRides(); if (v === 'detail') requestAnimationFrame(drawTrace);
 }
@@ -4724,8 +4724,8 @@ const SRC = [
     list: async q => { const ch = (await getJ('https://somafm.com/channels.json')).channels, g = q[0] === '~' ? q.slice(1) : '', w = g ? '' : q.toLowerCase();
       return ch.filter(c => g ? String(c.genre || '').includes(g) : `${c.title} ${c.description} ${c.genre}`.toLowerCase().includes(w)).sort((a, b) => b.listeners - a.listeners).map(c => ({ id: c.id, title: c.title, sub: String(c.description || ''), now: c.lastPlaying || '' })); },
     open: async it => onAir(it, `https://ice2.somafm.com/${encodeURIComponent(it.id)}-128-mp3`) },
-  { id: 'globe', kind: 'listen', name: tl('Radio globe', 'Globus radiowy'), lang: 'app', ads: true, frame: true, lic: tl('the Radiocast site, shown inside cyqo', 'strona Radiocast, pokazana w cyqo'), link: 'https://radiocast.co',
-    about: tl('Turn the globe and tune in to any dot on it. This is the Radiocast site inside cyqo: it counts its visits, and stations may play adverts.', 'Obróć globus i włącz dowolny punkt. To strona Radiocast wewnątrz cyqo: liczy swoje odwiedziny, a stacje mogą nadawać reklamy.'),
+  { id: 'globe', kind: 'listen', name: tl('Radio globe', 'Globus radiowy'), lang: 'app', ads: true, frame: true, lic: tl('the Radiocast site, shown inside homeek', 'strona Radiocast, pokazana w homeek'), link: 'https://radiocast.co',
+    about: tl('Turn the globe and tune in to any dot on it. This is the Radiocast site inside homeek: it counts its visits, and stations may play adverts.', 'Obróć globus i włącz dowolny punkt. To strona Radiocast wewnątrz homeek: liczy swoje odwiedziny, a stacje mogą nadawać reklamy.'),
     topics: [], noSearch: true, list: async () => [],
     // the page gets no way to move this tab somewhere else: scripts and its own storage, nothing more
     open: async () => ({ type: 'frame', node: frameNode('https://radiocast.co/', 'Radiocast'), href: 'https://radiocast.co' }) },
@@ -4871,7 +4871,7 @@ $('#btnPhone').onclick = () => {
 function renderPhoneBox() {
   const b = $('#phoneBox'), online = /^https?:$/.test(location.protocol);
   b.innerHTML = `<p class="muted">${tl('Control the ride from your phone: start, pause, finish, switch Sim and ERG, change difficulty, and see your numbers. Press <b>phone</b> at the top to get a QR code.', 'Steruj jazdą z telefonu: start, pauza, zakończenie, przełączanie Sim i ERG, zmiana trudności i podgląd liczb. Naciśnij <b>telefon</b> u góry, żeby dostać kod QR.')}</p>
-    ${online ? '' : `<label class="field">${tl('web address of the app (where this file is online)', 'adres internetowy aplikacji (tam, gdzie ten plik jest w internecie)')}<input type="url" id="rmBase" placeholder="https://you.github.io/cyqo/" value="${esc(S.remoteBase)}"></label><p class="muted small">${tl('The phone opens the remote from this address, so it has to be online. This computer can keep using the file.', 'Telefon otwiera pilota z tego adresu, więc musi on być w internecie. Ten komputer może dalej używać pliku.')}</p>`}
+    ${online ? '' : `<label class="field">${tl('web address of the app (where this file is online)', 'adres internetowy aplikacji (tam, gdzie ten plik jest w internecie)')}<input type="url" id="rmBase" placeholder="https://you.github.io/homeek/" value="${esc(S.remoteBase)}"></label><p class="muted small">${tl('The phone opens the remote from this address, so it has to be online. This computer can keep using the file.', 'Telefon otwiera pilota z tego adresu, więc musi on być w internecie. Ten komputer może dalej używać pliku.')}</p>`}
     <p class="row">${tl('pairing code', 'kod parowania')} <b class="code">${esc(remoteCode())}</b><button class="btn sm ghost" id="rmNew">${tl('new code', 'nowy kod')}</button></p><p class="muted small">${tl('A new code disconnects phones paired before.', 'Nowy kod odłącza wcześniej sparowane telefony.')}</p>`;
   const bi = $('#rmBase'); if (bi) bi.onchange = () => { S.remoteBase = bi.value.trim(); saveS(); };
   $('#rmNew').onclick = () => { S.remoteCode = ''; remoteCode(); saveS(); if (remote.on) { try { remote.peer && remote.peer.destroy(); remote.bc && remote.bc.close(); } catch (e) {} remote.on = false; remote.conns.clear(); startRemoteHost(); } renderPhoneBox(); toast(tl('New pairing code', 'Nowy kod parowania')); };
@@ -4913,7 +4913,7 @@ const folder = {
   },
   logMd() { const rs = rides.slice().sort((a, b) => (b.startTime || b.updated || '').localeCompare(a.startTime || a.updated || '')), real = rs.filter(h => !h.demo), cell = s => String(s).replace(/\|/g, '/');
     const when = h => { const d = new Date(h.startTime || h.updated); return isFinite(d) ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : ''; };
-    return `${tl('# cyqo ride log\n\nWritten by cyqo after every change. Edits here are overwritten; the data itself is in', '# cyqo: dziennik jazd\n\nZapisywany przez cyqo po każdej zmianie. Zmiany wprowadzone tutaj zostaną nadpisane; same dane są w')} \`rides/\`.\n\n${real.length} ${plur(real.length, 'ride', 'rides', 'jazda', 'jazdy', 'jazd')}, ${tl('riding time', 'czas jazdy')} ${fmtT(real.reduce((a, h) => a + (h.time || 0), 0))}, ${(real.reduce((a, h) => a + (h.dist || 0), 0) / 1000).toFixed(0)} km. ${tl(`Demo rides are listed but not counted. Load is hours × (NP ÷ FTP)² × 100 at FTP ${S.ftp} W.`, `Jazdy demo są na liście, ale się nie liczą. Obciążenie to godziny × (NP ÷ FTP)² × 100 przy FTP ${S.ftp} W.`)}\n\n${tl('| Date | Route | Status | Time | Distance | Avg W | NP | Load | Avg HR |', '| Data | Trasa | Status | Czas | Dystans | Śr. W | NP | Obciążenie | Śr. tętno |')}\n|---|---|---|---:|---:|---:|---:|---:|---:|\n`
+    return `${tl('# homeek ride log\n\nWritten by homeek after every change. Edits here are overwritten; the data itself is in', '# homeek: dziennik jazd\n\nZapisywany przez homeek po każdej zmianie. Zmiany wprowadzone tutaj zostaną nadpisane; same dane są w')} \`rides/\`.\n\n${real.length} ${plur(real.length, 'ride', 'rides', 'jazda', 'jazdy', 'jazd')}, ${tl('riding time', 'czas jazdy')} ${fmtT(real.reduce((a, h) => a + (h.time || 0), 0))}, ${(real.reduce((a, h) => a + (h.dist || 0), 0) / 1000).toFixed(0)} km. ${tl(`Demo rides are listed but not counted. Load is hours × (NP ÷ FTP)² × 100 at FTP ${S.ftp} W.`, `Jazdy demo są na liście, ale się nie liczą. Obciążenie to godziny × (NP ÷ FTP)² × 100 przy FTP ${S.ftp} W.`)}\n\n${tl('| Date | Route | Status | Time | Distance | Avg W | NP | Load | Avg HR |', '| Data | Trasa | Status | Czas | Dystans | Śr. W | NP | Obciążenie | Śr. tętno |')}\n|---|---|---|---:|---:|---:|---:|---:|---:|\n`
       + rs.map(h => `| ${when(h)} | ${cell(lname(h.name))}${h.whole ? '' : ` (km ${km(h.a)}–${km(h.b)})`} | ${h.demo ? 'demo' : h.status === 'done' ? tl('finished', 'ukończona') : h.status === 'paused' ? tl('unfinished', 'niedokończona') : tl('ended early', 'zakończona wcześniej')} | ${fmtT(h.time)} | ${km(h.dist)} km | ${Math.round(h.avgP || 0)} | ${Math.round(h.np || 0)} | ${Math.round(loadOf(h))} | ${h.avgHr ? Math.round(h.avgHr) : ''} |`).join('\n') + '\n'; },
   // read what other computers (or an earlier life of this browser) left in the folder, newest copy of each record wins
   async pull() {
@@ -4944,7 +4944,7 @@ const folder = {
       for (const h of rides) if (this.safe(h.id) && !have.rides.has(h.id)) this.dirty.set(`rides/${h.id}`, 'put');
       for (const r of routes) if (this.safe(r.id) && !have.routes.has(r.id) && !this.builtIn(r) && !r.sample) this.dirty.set(`routes/${r.id}`, 'put');
       if (!sf) this.dirty.set('settings/', 'put');
-      if (!await this.read(D, 'README.md')) await this.write('README.md', tl('# cyqo data folder\n\ncyqo, the single-file trainer app, keeps this folder up to date with what it stores in the browser.\n\n- `rides/<id>.json`: one file per ride, with its summary and recording\n- `routes/<id>.json`: routes you imported (built-in routes are not stored, every copy of the app has them)\n- `settings.json`: your settings, without Strava keys\n- `rides.md`: a readable log of every ride, rewritten after each change\n- `deleted.json`: ids removed in the app, so other computers remove them too\n\nDo not rename the files. To use another computer or browser, open cyqo there, go to Settings, Your data, and choose this folder.\n', '# Folder danych cyqo\n\ncyqo, aplikacja treningowa w jednym pliku, utrzymuje ten folder w zgodzie z tym, co zapisuje w przeglądarce.\n\n- `rides/<id>.json`: jeden plik na jazdę, z podsumowaniem i zapisem\n- `routes/<id>.json`: zaimportowane trasy (wbudowanych tras tu nie ma, są w każdej kopii aplikacji)\n- `settings.json`: twoje ustawienia, bez kluczy Stravy\n- `rides.md`: czytelny dziennik wszystkich jazd, zapisywany od nowa po każdej zmianie\n- `deleted.json`: identyfikatory usunięte w aplikacji, żeby inne komputery też je usunęły\n\nNie zmieniaj nazw plików. Żeby używać innego komputera albo przeglądarki, otwórz tam cyqo, wejdź w Ustawienia, Twoje dane i wybierz ten folder.\n'));
+      if (!await this.read(D, 'README.md')) await this.write('README.md', tl('# homeek data folder\n\nhomeek, the single-file trainer app, keeps this folder up to date with what it stores in the browser.\n\n- `rides/<id>.json`: one file per ride, with its summary and recording\n- `routes/<id>.json`: routes you imported (built-in routes are not stored, every copy of the app has them)\n- `settings.json`: your settings, without Strava keys\n- `rides.md`: a readable log of every ride, rewritten after each change\n- `deleted.json`: ids removed in the app, so other computers remove them too\n\nDo not rename the files. To use another computer or browser, open homeek there, go to Settings, Your data, and choose this folder.\n', '# Folder danych homeek\n\nhomeek, aplikacja treningowa w jednym pliku, utrzymuje ten folder w zgodzie z tym, co zapisuje w przeglądarce.\n\n- `rides/<id>.json`: jeden plik na jazdę, z podsumowaniem i zapisem\n- `routes/<id>.json`: zaimportowane trasy (wbudowanych tras tu nie ma, są w każdej kopii aplikacji)\n- `settings.json`: twoje ustawienia, bez kluczy Stravy\n- `rides.md`: czytelny dziennik wszystkich jazd, zapisywany od nowa po każdej zmianie\n- `deleted.json`: identyfikatory usunięte w aplikacji, żeby inne komputery też je usunęły\n\nNie zmieniaj nazw plików. Żeby używać innego komputera albo przeglądarki, otwórz tam homeek, wejdź w Ustawienia, Twoje dane i wybierz ten folder.\n'));
     } finally { this.applying = false; }
     store.set('folderSeen', this.seen); return got;
   },
@@ -4980,14 +4980,14 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
 $('#bExport').onclick = async () => {
   const { stravaSecret, stravaId, remoteCode: rc, ...settings } = S;
   const data = { app: 'cyqo', version: 1, exported: new Date().toISOString(), settings, routes: await idb.all('routes'), rides: await idb.all('rides'), tracks: await idb.all('tracks') };
-  download(new Blob([JSON.stringify(data)], { type: 'application/json' }), `cyqo-backup-${new Date().toISOString().slice(0, 10)}.json`);
+  download(new Blob([JSON.stringify(data)], { type: 'application/json' }), `homeek-backup-${new Date().toISOString().slice(0, 10)}.json`);
   store.set('backupAt', new Date().toISOString()); paintSafe();
   toast(tl(`Backup saved: ${data.routes.length} routes, ${data.rides.length} rides`, `Zapisano kopię. Tras: ${data.routes.length}, jazd: ${data.rides.length}`));
 };
 $('#bImport').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try {
-    const d = JSON.parse(await f.text()); if (!d || !['dot', 'cyqo'].includes(d.app) || !Array.isArray(d.routes)) throw new Error(tl('that file is not a cyqo backup', 'ten plik nie jest kopią zapasową cyqo'));
+    const d = JSON.parse(await f.text()); if (!d || !['dot', 'cyqo'].includes(d.app) || !Array.isArray(d.routes)) throw new Error(tl('that file is not a homeek backup', 'ten plik nie jest kopią zapasową homeek'));
     const ok = x => x && typeof x.id === 'string';
     for (const r of d.routes.filter(ok)) if (Array.isArray(r.ele) && Array.isArray(r.dist)) {
       for (const dup of routes.filter(x => x.id !== r.id && x.name === r.name && x.dist.length === r.dist.length)) await idb.del('routes', dup.id);
@@ -5041,9 +5041,9 @@ const fmtT = s => { s = Math.max(0, Math.round(s || 0)); const h = Math.floor(s 
 const km = m => ((m || 0) / 1000).toFixed(m < 10000 ? 2 : 1);
 const sgn = x => (x > 0.05 ? '+' : x < -0.05 ? '−' : '') + Math.abs(x || 0).toFixed(1);
 let theme = 'dark'; try { const st = JSON.parse(localStorage.getItem('fv.settings') || '{}'); theme = st.theme === 'light' ? 'light' : st.theme === 'dark' ? 'dark' : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch (e) {}
-document.documentElement.dataset.theme = theme; document.title = tl('cyqo remote', 'cyqo pilot');
+document.documentElement.dataset.theme = theme; document.title = tl('homeek remote', 'homeek pilot');
 document.body.innerHTML = `<div class="rm">
-  <div class="rm-top"><span class="brand">cyqo</span><span class="dev" id="rmConn"><i></i><span>${tl('connecting…', 'łączenie…')}</span></span></div>
+  <div class="rm-top"><span class="brand">homeek</span><span class="dev" id="rmConn"><i></i><span>${tl('connecting…', 'łączenie…')}</span></span></div>
   <div class="muted small" id="rmName">${code ? tl('Pairing with your computer…', 'Parowanie z komputerem…') : tl('This link has no pairing code. Scan the QR code again.', 'W tym linku brakuje kodu parowania. Zeskanuj kod QR ponownie.')}</div>
   <div class="glass rm-glass idle">
     <div class="rm-pow"><b id="rmPow">—</b><span>${tl('W now · target', 'W teraz · cel')} <b id="rmTgt">—</b> W</span></div>
