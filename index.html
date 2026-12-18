@@ -4088,7 +4088,18 @@ function demoUpdate(dt) {
   dm.hr += ((92 + 78 * live.power / S.ftp) - dm.hr) * dt / 25; if (!hrm.connected) { live.hr = Math.round(dm.hr); live.lastHr = performance.now(); }
   live.speed = 0; live.lastData = performance.now();
 }
-const p3 = [];
+const p3 = [], p5 = [];
+// "on target" is judged calmly, on a 5 s average. A rider who was on target is called low or high only after 3 s
+// outside the ±8% band (at once when more than 20% off), and comes back to on target after 1.5 s inside it
+// (at once when within 5%), so power hovering at the edge of the band doesn't flip the word back and forth
+const judge = { st: 'ok', out: 0, in: 0, diff: 0 };
+function judgeTarget(dt, riding, fresh) {
+  const tw = S.mode === 'erg' ? (R.ergCmd ?? R.planW) : R.planW, a5 = p5.length ? p5.reduce((a, b) => a + b, 0) / p5.length : 0;
+  if (!riding || !fresh || !tw) { judge.st = 'ok'; judge.out = judge.in = 0; judge.diff = 0; return; }
+  const d = judge.diff = (a5 - tw) / tw, ad = Math.abs(d);
+  if (ad <= 0.08) { judge.out = 0; judge.in += dt; if (judge.in >= 1.5 || ad <= 0.05) judge.st = 'ok'; return; }
+  judge.in = 0; judge.out += dt; if (judge.st !== 'ok' || judge.out >= 3 || ad > 0.2) judge.st = d < 0 ? 'lo' : 'hi';
+}
 let lastTick = performance.now(), acc = 0;
 function tick() {
   const now = performance.now(), dt = Math.min(1, (now - lastTick) / 1000); lastTick = now;
@@ -4096,7 +4107,8 @@ function tick() {
   const fresh = now - live.lastData < 3000, P = fresh ? Math.max(0, live.power) : 0;
   if (!fresh) live.cad = 0;
   if (now - live.lastHr > 5000) live.hr = 0;
-  p3.push(P); if (p3.length > 12) p3.shift();
+  p3.push(P); if (p3.length > 12) p3.shift(); p5.push(P); if (p5.length > 20) p5.shift();
+  judgeTarget(dt, R.running && !R.paused && !R.finished, fresh);
   R.tickAt = now;
   if (R.route) {
     const p = pos(); R.planW = targetW(p);
@@ -4107,8 +4119,8 @@ function tick() {
         if (S.autoPause && P < 5 && R.v < 0.6) { R.zero += dt; if (R.zero > 3) { pause(true); return; } } else R.zero = 0;
         const m = mass() + 1, F = P / Math.max(R.v, 1.5) - resist(R.v, p.grade);
         R.v = clamp(R.v + F / m * dt, 0, 25); if (P === 0 && R.v < 0.4) R.v = Math.max(0, R.v - 0.2 * dt);
-        R.dist = Math.min(R.len, R.dist + R.v * dt); R.t += dt; R.kj += P * dt / 1000;
-        while (R.dist >= R.splits.length * 100) R.splits.push(R.t);
+        const d0 = R.dist, t0 = R.t; R.dist = Math.min(R.len, R.dist + R.v * dt); R.t += dt; R.kj += P * dt / 1000;
+        while (R.dist >= R.splits.length * 100) { const mk = R.splits.length * 100; R.splits.push(R.dist > d0 ? t0 + (R.t - t0) * (mk - d0) / (R.dist - d0) : R.t); }
         const e = at(R.route, R.a + R.dist).ele; if (e > R.lastEle) R.climbed += e - R.lastEle; R.lastEle = e;
         if (R.dist >= R.len - 0.01) { render(true); finish(true); return; }
         if (now - R.lastSave > 20000) saveRide();
@@ -4132,16 +4144,18 @@ function perSecond(P) {
 }
 // the shadow rider is the rider's own fastest finished ride on this route; switched off in Settings, the pacing plan is the only yardstick and nothing is drawn
 const ghostLabel = () => { $('#sGhostL').textContent = S.ghost && R && R.pb ? tl('vs your best', 'do rekordu') : tl('vs plan', 'do planu'); };
-function ghostInfo() {
+// where the ghost is at ride time t (R.t when left out), and how fast it goes there
+function ghostInfo(t = R.t) {
   if (!R.route) return null; const r = R.route;
   if (S.ghost && R.pb && R.pb.splits && R.pb.splits.length > 1) { const s = R.pb.splits, k = R.dist / 100, i = Math.min(s.length - 2, Math.floor(k));
-    const tAt = s[i] + (s[i + 1] - s[i]) * (k - i); let lo = 0, hi = s.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (s[m] <= R.t) lo = m; else hi = m; }
-    const gd = Math.min(R.len, (lo + (s[hi] > s[lo] ? clamp((R.t - s[lo]) / (s[hi] - s[lo]), 0, 1) : 0)) * 100);
-    return { delta: R.t - tAt, gx: R.a + clamp(gd, 0, R.len), lab: 'best' }; }
+    const tAt = s[i] + (s[i + 1] - s[i]) * (k - i); let lo = 0, hi = s.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (s[m] <= t) lo = m; else hi = m; }
+    const dt = s[hi] - s[lo], gd = Math.min(R.len, (lo + (dt > 0 ? clamp((t - s[lo]) / dt, 0, 1) : 0)) * 100);
+    return { delta: R.t - tAt, gx: R.a + clamp(gd, 0, R.len), gv: dt > 0 && t < s[s.length - 1] ? 100 / dt : 0, lab: 'best' }; }
   const t0 = at(r, R.a).tPlan, tAt = at(r, R.a + R.dist).tPlan - t0;
-  let lo = Math.floor(R.a / 10), hi = Math.min(r.n - 1, Math.ceil(R.b / 10)); const goal = t0 + R.t;
+  let lo = Math.floor(R.a / 10), hi = Math.min(r.n - 1, Math.ceil(R.b / 10)); const goal = t0 + t;
   while (hi - lo > 1) { const m = (lo + hi) >> 1; if (r.tPlan[m] <= goal) lo = m; else hi = m; }
-  return { delta: R.t - tAt, gx: clamp(r.dist[lo], R.a, R.b), lab: 'plan' };
+  const dt = r.tPlan[hi] - r.tPlan[lo], dd = r.dist[hi] - r.dist[lo];
+  return { delta: R.t - tAt, gx: clamp(r.dist[lo] + (dt > 0 ? clamp((goal - r.tPlan[lo]) / dt, 0, 1) * dd : 0), R.a, R.b), gv: dt > 0 ? dd / dt : 0, lab: 'plan' };
 }
 function climbInfo(x) {
   const r = R.route, iw = c => Math.round(c.watts * S.intensity / 100);
@@ -4158,11 +4172,11 @@ function render(force) {
   const p = pos(), avg3 = p3.length ? p3.reduce((a, b) => a + b, 0) / p3.length : 0, fresh = now - live.lastData < 3000;
   const tw = S.mode === 'erg' ? Math.round(R.ergCmd ?? R.planW) : R.planW, riding = R.running && !R.paused && !R.finished;
   const pw = $('#tPow'); pw.textContent = fresh ? Math.round(avg3) : '—'; pw.classList.toggle('wide', fresh && avg3 >= 999.5); pw.classList.toggle('nil', !fresh);
-  const diff = tw ? (avg3 - tw) / tw : 0, on = fresh && riding;
-  $('#tune').className = 'tune ' + (!on ? 'off' : diff < -0.08 ? 'lo' : diff > 0.08 ? 'hi' : 'ok');
+  const diff = judge.diff, on = fresh && riding;
+  $('#tune').className = 'tune ' + (!on ? 'off' : judge.st);
   $('#powNeedle').style.setProperty('--dev', on ? clamp(diff / 0.3, -1, 1).toFixed(3) : '0');
-  const dW = Math.round(avg3 - tw);
-  $('#powWord').textContent = !on ? '' : `${dW > 0 ? '+' : dW < 0 ? '−' : ''}${Math.abs(dW)} W · ${Math.abs(diff) <= 0.08 ? tl('on target', 'w celu') : diff < 0 ? tl('low', 'za mało') : tl('high', 'za dużo')}`;
+  const dW = Math.round(diff * tw);
+  $('#powWord').textContent = !on ? '' : `${dW > 0 ? '+' : dW < 0 ? '−' : ''}${Math.abs(dW)} W · ${judge.st === 'ok' ? tl('on target', 'w celu') : judge.st === 'lo' ? tl('low', 'za mało') : tl('high', 'za dużo')}`;
   $('#tuneLo').textContent = tl('low', 'za mało') + (tw ? ` −${Math.round(tw * 0.3)} W` : ''); $('#tuneHi').textContent = (tw ? `+${Math.round(tw * 0.3)} W ` : '') + tl('high', 'za dużo');
   $('#tTgt').textContent = tw; $('#tTgtNote').textContent = S.mode === 'erg' ? (trainer.connected ? tl('· trainer holds this', '· trzyma trenażer') : '· ERG') : tl('· you hold this', '· trzymasz ty');
   $('#tCad').textContent = fresh && live.cad ? Math.round(live.cad) : '—';
@@ -4501,9 +4515,9 @@ function headings(r) {
 }
 // a rider seen from behind; m is pixels per metre at the rider's distance
 function riderBack(c, X, Y, m, crank, lean, T, ghost) {
-  c.save(); c.translate(X, Y); c.globalAlpha = ghost ? 0.7 : 1; c.lineCap = 'round'; c.lineJoin = 'round';
+  c.save(); c.translate(X, Y); c.globalAlpha = ghost ? 0.6 : 1; c.lineCap = 'round'; c.lineJoin = 'round';
   c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(0, 0, 0.42 * m, 0.08 * m, 0, 0, 7); c.fill();
-  c.rotate(lean); const dark = ghost ? T.mute : '#0b0c0c', jer = ghost ? T.mute : T.you, lite = ghost ? T.mute : '#e9ebe9', lw = k => Math.max(1.5, k * m);
+  c.rotate(lean); const dark = ghost ? '#c9ccc9' : '#0b0c0c', jer = ghost ? T.ink : T.you, lite = ghost ? '#c9ccc9' : '#e9ebe9', lw = k => Math.max(1.5, k * m);
   c.strokeStyle = lite; c.lineWidth = lw(0.05); c.beginPath(); c.moveTo(0, -0.02 * m); c.lineTo(0, -0.68 * m); c.stroke();
   for (const sd of [-1, 1]) { const ph = crank + (sd > 0 ? 0 : Math.PI), fy = -(0.3 + 0.17 * Math.sin(ph)) * m, ky = -(0.64 + 0.1 * Math.sin(ph)) * m;
     c.strokeStyle = lite; c.lineWidth = lw(0.09); c.beginPath(); c.moveTo(sd * 0.17 * m, ky); c.lineTo(sd * 0.13 * m, fy); c.stroke();
@@ -4520,7 +4534,7 @@ function drawScene(now) {
   const cv = $('#cScene'); if (!cv || !R.route) return; const [c, w, h] = fit(cv); if (w < 60 || h < 60) return;
   const T = css(), r = R.route, hd = headings(r), riding = R.running && !R.paused && !R.finished, still = calm.matches;
   const dt = scene.last ? Math.min(0.1, (now - scene.last) / 1000) : 0; scene.last = now;
-  if (scene.rt !== r.id || R.t < scene.t0 - 1) { scene.on = scene.best = 0; scene.cl = scene.done = null; scene.th = scene.e0 = scene.x = null; scene.roll = scene.lean = scene.v = 0; } scene.rt = r.id; scene.t0 = R.t;
+  if (scene.rt !== r.id || R.t < scene.t0 - 1) { scene.on = scene.best = 0; scene.cl = scene.done = null; scene.th = scene.e0 = scene.x = scene.gx = null; scene.roll = scene.lean = scene.v = 0; } scene.rt = r.id; scene.t0 = R.t;
   const want = clamp(R.dist + (riding ? R.v * clamp((now - (R.tickAt || now)) / 1000, 0, 0.5) : 0), 0, R.len);
   scene.v = riding ? scene.v + (R.v - scene.v) * Math.min(1, dt * 4) : 0;
   if (scene.x == null || !riding || Math.abs(want - scene.x) > 25) scene.x = want; else scene.x = clamp(Math.max(scene.x, scene.x + scene.v * dt + (want - scene.x - scene.v * dt) * Math.min(1, dt * 2.5)), 0, R.len);
@@ -4573,9 +4587,12 @@ function drawScene(now) {
     if (seen(xb)) arch(xb - camS, 'top', `${tl('top', 'szczyt')} ${cl.no}`); }
   if (seen(R.b) && R.b < r.total + 1) arch(R.b - camS, 'finish', tl('finish', 'meta'));
   if (riding && live.cad > 0) scene.crank += live.cad / 60 * 2 * Math.PI * dt;
-  const gi = R.t > 0 ? ghostInfo() : null;
-  if (S.ghost && gi && gi.gx != null) { const z = gi.gx - camS, gap = gi.gx - ax; if (z > 2 && z < 700 && Math.abs(gap) > 1.5) {
-      sp.push({ z, fn: () => { const [X, Y, sc] = P(z, -0.9); if (sc >= 1.5) riderBack(c, X, Y, sc, scene.crank + 1, 0, T, true); else { c.fillStyle = T.mute; c.beginPath(); c.arc(X, Y - 1, 2, 0, 7); c.fill(); } } });
+  const tNow = R.t + (riding ? clamp((now - (R.tickAt || now)) / 1000, 0, 0.5) : 0), gi = R.t > 0 ? ghostInfo(tNow) : null;
+  if (gi) { const gv = riding ? gi.gv : 0;
+    if (scene.gx == null || !riding || Math.abs(gi.gx - scene.gx) > 25) scene.gx = gi.gx; else scene.gx += gv * dt + (gi.gx - scene.gx - gv * dt) * Math.min(1, dt * 2.5);
+    gi.gx = scene.gx; } else scene.gx = null;
+  if (S.ghost && gi && gi.gx != null) { const z = gi.gx - camS, gap = gi.gx - ax; if (z > 2 && z < 1500) {
+      sp.push({ z, fn: () => { const [X, Y, sc] = P(z, -0.9); if (sc >= 1.5) riderBack(c, X, Y, sc, scene.crank + 1, 0, T, true); else { c.fillStyle = T.ink; c.globalAlpha = 0.7; c.fillRect(X - 1.5, Y - 5, 3, 5); c.globalAlpha = 1; } } });
       // a name tag of one size, drawn last so that no tree hides it: far up the road the shadow itself is only a few pixels tall
       sp.push({ z: 0, fn: () => { const [X, Y, sc] = P(z, -0.9), uu = clamp(h / 420, 1, 2.4), fz = Math.round(13 * uu), txt = `${gi.lab === 'best' ? tl('your best', 'twój rekord') : 'plan'} · ${Math.round(gap)} m`;
         c.font = `500 ${fz}px ${FONT}`; const bw = c.measureText(txt).width + 14 * uu, bh = fz * 1.75, top = Y - Math.max(4, 1.85 * sc), by = Math.max(4, top - 12 * uu - bh), bx = clamp(X - bw / 2, 4, w - bw - 4);
@@ -4613,7 +4630,7 @@ function drawScene(now) {
   if (S.ghost && gi && gi.lab === 'best' && w > 380) { const gap = gi.gx - ax, ad = Math.abs(gap);
     pill(w - 12, h - 58 * u - 12, ad < 1000 ? `${Math.round(ad)} m` : `${km(ad)} km`, `${gap > 1.5 ? tl('your shadow is ahead', 'twój cień jest z przodu') : gap < -1.5 ? tl('your shadow is behind', 'twój cień jest z tyłu') : tl('level with your shadow', 'równo z twoim cieniem')} · ${fmtT(R.pb.time)}`, gap < -1.5 ? T.ok : null, true); }
   // a little game: how long the power has stayed on target, and the result of each climb as it ends
-  { const pw3 = p3.length ? p3.reduce((a2, b2) => a2 + b2, 0) / p3.length : 0, tw = S.mode === 'erg' ? (R.ergCmd ?? R.planW) : R.planW, onT = riding && tw > 0 && Math.abs(pw3 - tw) / tw <= 0.08;
+  { const tw = S.mode === 'erg' ? (R.ergCmd ?? R.planW) : R.planW, onT = riding && tw > 0 && judge.st === 'ok';
     if (riding) scene.on = onT ? scene.on + dt : 0; if (scene.on > scene.best) scene.best = scene.on;
     if (scene.on >= 5) pill(12, h - 58 * u - 12, fmtT(scene.on), `${tl('on target', 'w celu')}${scene.best > scene.on + 1 ? ` · ${tl('best', 'rekord')} ${fmtT(scene.best)}` : ''}`, T.ok);
     if (inC && (!scene.cl || scene.cl.no !== inC.no)) scene.cl = { no: inC.no, t0: R.t, x0: ax };
@@ -4802,13 +4819,13 @@ function remoteCode() { if (!S.remoteCode) { const al = 'abcdefghjkmnpqrstuvwxyz
 const remoteBase = () => /^https?:$/.test(location.protocol) ? location.href.split('#')[0] : (S.remoteBase || '').trim();
 function startRemoteHost() {
   if (remote.on) return; remote.on = true; const code = remote.code = remoteCode();
-  try { remote.bc = new BroadcastChannel('dot-remote-' + code); remote.bc.onmessage = e => { remote.bcSeen = Date.now(); onRemoteMsg(e.data, m => remote.bc.postMessage(m)); updPhone(); }; } catch (e) {}
+  try { remote.bc = new BroadcastChannel('dot-remote-' + code); remote.bc.onmessage = e => { remote.bcSeen = Date.now(); store.set('remoteOn', 1); onRemoteMsg(e.data, m => remote.bc.postMessage(m)); updPhone(); }; } catch (e) {}
   const connectPeer = () => {
     if (!window.Peer) return;
     try { const p = remote.peer = new Peer('dotrc-' + code, { debug: 1 });
       p.on('open', () => { remote.netErr = false; updPhone(); });
       p.on('connection', conn => {
-        conn.on('open', () => { remote.conns.add(conn); updPhone(); conn.send(remoteStatus()); toast(tl('Phone connected', 'Telefon połączony'), 2000); });
+        conn.on('open', () => { remote.conns.add(conn); store.set('remoteOn', 1); updPhone(); conn.send(remoteStatus()); toast(tl('Phone connected', 'Telefon połączony'), 2000); });
         conn.on('data', d => onRemoteMsg(d, m => conn.open && conn.send(m)));
         const gone = () => { remote.conns.delete(conn); updPhone(); }; conn.on('close', gone); conn.on('error', gone);
       });
@@ -4820,6 +4837,8 @@ function startRemoteHost() {
   };
   connectPeer(); updPhone();
 }
+// a phone paired before finds this computer again after a reload, without pressing "phone" here
+if (store.get('remoteOn', 0)) startRemoteHost();
 function updPhone() {
   const n = remote.conns.size + (Date.now() - remote.bcSeen < 6000 ? 1 : 0), b = $('#btnPhone');
   b.className = 'dev ' + (n ? 'ok' : remote.on ? (remote.netErr ? '' : 'busy') : ''); b.querySelector('span').textContent = n ? tl('phone connected', 'telefon połączony') : remote.on ? tl('phone: waiting', 'telefon: czekam') : tl('phone', 'telefon');
@@ -4859,7 +4878,7 @@ function remoteStatus() {
   if (!R.route) return { ...base, state: 'none' };
   const p = pos(), gi = R.t > 0 ? ghostInfo() : null;
   return { ...base, state: R.finished ? 'finished' : !R.running ? 'ready' : R.paused ? (R.auto ? 'auto' : 'paused') : 'riding', name: lname(R.route.name),
-    tgt: S.mode === 'erg' ? Math.round(R.ergCmd ?? R.planW) : R.planW, spd: +(R.v * 3.6).toFixed(1), grade: +p.grade.toFixed(1), dist: R.dist, len: R.len, time: R.t,
+    tgt: S.mode === 'erg' ? Math.round(R.ergCmd ?? R.planW) : R.planW, judge: judge.st, spd: +(R.v * 3.6).toFixed(1), grade: +p.grade.toFixed(1), dist: R.dist, len: R.len, time: R.t,
     ghost: gi ? Math.round(gi.delta) : null, ghostLab: gi ? gi.lab : '', info: $('#climbInfo').textContent };
 }
 function broadcastStatus() { if (!remote.on) return; const st = remoteStatus(); try { remote.bc && remote.bc.postMessage(st); } catch (e) {} for (const c of remote.conns) try { c.open && c.send(st); } catch (e) {} }
@@ -5073,7 +5092,7 @@ function onMsg(s) {
   const labels = { none: tl('No route chosen. Pick one on the computer.', 'Nie wybrano trasy. Wybierz ją na komputerze.'), ready: tl('Ready', 'Gotowe'), riding: tl('Riding', 'Jazda'), paused: tl('Paused', 'Pauza'), auto: tl('Paused by itself: pedal to go on', 'Pauza automatyczna: pedałuj, żeby jechać dalej'), finished: tl('Finished', 'Zakończono') };
   $('#rmName').textContent = (s.name ? s.name + ' · ' : '') + labels[s.state];
   $('#rmPow').textContent = s.pow ?? '—'; $('#rmTgt').textContent = s.tgt ?? '—';
-  const diff = s.tgt ? (s.pow - s.tgt) / s.tgt : 0; $('#rmPow').style.color = s.state !== 'riding' || s.pow == null ? '' : diff < -0.08 ? 'var(--g-low)' : diff > 0.08 ? 'var(--g-stop)' : 'var(--g-ok)';
+  const diff = s.tgt ? (s.pow - s.tgt) / s.tgt : 0, js = s.judge || (diff < -0.08 ? 'lo' : diff > 0.08 ? 'hi' : 'ok'); $('#rmPow').style.color = s.state !== 'riding' || s.pow == null ? '' : js === 'lo' ? 'var(--g-low)' : js === 'hi' ? 'var(--g-stop)' : 'var(--g-ok)';
   $('#rmHr').textContent = s.hr ?? '—'; $('#rmCad').textContent = s.cad ?? '—'; $('#rmSpd').textContent = s.spd != null ? s.spd.toFixed(1) : '—'; $('#rmGr').textContent = s.grade != null ? sgn(s.grade) + '%' : '—';
   $('#rmInfo').textContent = s.info || ''; $('#rmInfo').hidden = !s.info || s.state === 'none'; document.querySelector('.rm-glass').classList.toggle('idle', s.state === 'none');
   $('#rmDist').textContent = s.len ? `${km(Math.max(0, s.len - s.dist))} km` : '—';
@@ -5110,18 +5129,25 @@ $('#rmPlay').onclick = () => cmd('mplay'); $('#rmPrev').onclick = () => cmd('msk
 if (code) {
   let bc = null; try { bc = new BroadcastChannel('dot-remote-' + code.toLowerCase()); bc.onmessage = e => { if (!send) { send = m => bc.postMessage(m); kind = 'bc'; } onMsg(e.data); }; bc.postMessage({ t: 'hello' }); } catch (e) {}
   let peer = null;
-  const connectPeer = () => {
+  let conn = null;
+  const connectPeer = force => {
+    if (force && kind === 'p2p') { send = null; kind = ''; }
     if (send || !window.Peer) { if (!window.Peer && !send) setConn('', tl('Pairing library missing', 'Brak biblioteki parowania')); return; }
-    try { peer && peer.destroy(); } catch (e) {}
+    conn = null; try { peer && peer.destroy(); } catch (e) {}
     peer = new Peer(undefined, { debug: 1 });
-    peer.on('open', () => { const c = peer.connect('dotrc-' + code.toLowerCase(), { reliable: true });
-      c.on('open', () => { send = m => c.open && c.send(m); kind = 'p2p'; c.send({ t: 'hello' }); setConn('ok', tl('connected', 'połączono')); });
+    peer.on('open', () => { const c = conn = peer.connect('dotrc-' + code.toLowerCase(), { reliable: true });
+      // a computer that reloaded can still be listed under the old address for a while; that connection never opens
+      const slow = setTimeout(() => { if (conn === c && !c.open) { setConn('busy', tl('The computer doesn\'t answer. Trying again…', 'Komputer nie odpowiada. Próbuję ponownie…')); connectPeer(true); } }, 12000);
+      c.on('open', () => { clearTimeout(slow); send = m => c.open && c.send(m); kind = 'p2p'; lastMsg = Date.now(); c.send({ t: 'hello' }); setConn('ok', tl('connected', 'połączono')); });
       c.on('data', onMsg);
-      c.on('close', () => { if (kind === 'p2p') { send = null; setConn('busy', tl('reconnecting…', 'ponowne łączenie…')); setTimeout(connectPeer, 2000); } }); });
+      c.on('close', () => { if (conn === c && kind === 'p2p') { send = null; kind = ''; setConn('busy', tl('reconnecting…', 'ponowne łączenie…')); setTimeout(connectPeer, 2000); } }); });
     peer.on('error', e => { if (send) return; setConn('busy', e.type === 'peer-unavailable' ? tl('Computer not found. Is the app open there?', 'Nie znaleziono komputera. Czy aplikacja jest tam otwarta?') : tl('Can\'t reach the pairing service. Trying again…', 'Usługa parowania jest niedostępna. Próbuję ponownie…')); setTimeout(connectPeer, 4000); });
   };
   setTimeout(() => { if (!send) connectPeer(); }, 800);
-  setInterval(() => { if (kind === 'bc' && bc) bc.postMessage({ t: 'ping' }); if (send && Date.now() - lastMsg > 6000) setConn('busy', tl('Waiting for the computer…', 'Czekam na komputer…')); }, 2000);
+  // the computer sends its status several times a second; a silent link (computer reloaded, phone slept) is rebuilt
+  const stale = () => send && Date.now() - lastMsg > 12000;
+  setInterval(() => { if (kind === 'bc' && bc) bc.postMessage({ t: 'ping' }); if (send && Date.now() - lastMsg > 6000) setConn('busy', tl('Waiting for the computer…', 'Czekam na komputer…')); if (kind === 'p2p' && stale()) connectPeer(true); }, 2000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && kind === 'p2p' && Date.now() - lastMsg > 4000) connectPeer(true); });
 }
 }
 </script>
