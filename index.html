@@ -366,6 +366,18 @@ tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--face)}
 .k-you{background:var(--you)}.k-tg{background:var(--g-ink)}.k-hr{background:repeating-linear-gradient(90deg,var(--g-mute) 0 3px,transparent 3px 5px)}
 .scene{display:none;height:min(52vh,460px)}
 #dash.scenic .scene{display:block}#dash.scenic .scope{display:none}
+.map3d{display:none;position:relative;height:min(52vh,460px);overflow:hidden;background:var(--g-bg);container-type:size}
+#dash.relief .map3d{display:block}#dash.relief .scope{display:none}
+.map3d{background:linear-gradient(#121517,#2b3135 58%,#2b3135)}
+.mp-cred{position:absolute;z-index:2;left:12px;bottom:10px;font-size:.6875rem;color:var(--g-mute);text-decoration:none}
+.mp-cred:hover{color:var(--g-ink)}
+.mp-pill{position:absolute;z-index:2;background:rgba(9,10,10,.72);border-radius:var(--r1);padding:clamp(6px,1.6cqh,12px) clamp(10px,1.8cqh,16px);color:var(--g-ink);pointer-events:none;line-height:1.15}
+.mp-pill b{display:block;font-size:clamp(1.25rem,6.4cqh,2.5rem);font-weight:500;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.mp-pill span{display:block;font-size:clamp(.75rem,2.9cqh,1.125rem);color:var(--g-mute);margin-top:2px}
+.mp-tl{top:12px;left:12px}.mp-tr{top:12px;right:12px}.mp-br{bottom:12px;right:12px}
+.mp-msg{position:absolute;inset:0;z-index:3;display:grid;place-items:center;margin:0;padding:24px;text-align:center;color:var(--g-mute);background:var(--g-bg)}
+.mp-msg[hidden],.mp-pill[hidden]{display:none}
+.mp-msg.over{background:rgba(9,10,10,.55);color:var(--g-ink);font-size:clamp(1.25rem,5cqh,2.125rem);font-weight:500}
 .stats{grid-area:stats;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:1px;background:var(--g-line);margin:0}
 .stats>div{background:var(--g-bg);padding:var(--s2) var(--s4) var(--s3);display:flex;flex-direction:column;gap:2px}
 .stats dd{margin:0;font-size:1.25rem;font-weight:500;line-height:1.15;white-space:nowrap;color:var(--g-ink2)}
@@ -509,7 +521,7 @@ dialog .row{display:flex;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s5);justi
   body.ride-fit .readout{min-height:0;grid-template-rows:minmax(0,1.8fr) auto minmax(0,1.85fr) auto}
   body.ride-fit .r-pow{height:auto;min-height:0}
   body.ride-fit .scopes{min-height:0;grid-template-rows:minmax(0,1fr) minmax(0,.85fr)}
-  body.ride-fit #dash.scenic .scopes{grid-template-rows:minmax(0,1fr)}
+  body.ride-fit #dash.scenic .scopes,body.ride-fit #dash.relief .scopes{grid-template-rows:minmax(0,1fr)}
   body.ride-fit .cv,body.ride-fit .scene{height:auto;min-height:0}
   body.ride-fit .cue{font-size:clamp(1.125rem,2.8vh,2.5rem);min-height:0;padding-block:clamp(10px,1.4vh,22px)}
   body.ride-fit .stats dd{font-size:clamp(1.125rem,2.6vh,2.25rem)}
@@ -726,6 +738,10 @@ dialog .row{display:flex;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s5);justi
       <div class="cue" id="strip"><i class="lamp"></i><span id="climbInfo">—</span><button class="btn sm" id="alarmBtn" hidden data-pl="połącz ponownie">reconnect</button></div>
       <div class="scopes">
         <div class="cv scene" id="sceneBox"><canvas id="cScene" role="img" aria-label="Scenic view of the road ahead" data-pl-aria-label="Widok drogi przed tobą"></canvas></div>
+        <div class="cv map3d" id="mapBox"><canvas id="c3d" role="img" aria-label="3D view of the real land around the route, following you" data-pl-aria-label="Widok 3D prawdziwego terenu wokół trasy, który podąża za tobą"></canvas><canvas id="c3dFx" aria-hidden="true"></canvas>
+          <a class="mp-cred" href="https://mapterhorn.com/attribution" target="_blank" rel="noopener" data-pl="wysokości © Mapterhorn">elevation © Mapterhorn</a>
+          <div class="mp-pill mp-tl" id="mpGrade" hidden><b></b><span></span></div><div class="mp-pill mp-tr" id="mpNext" hidden><b></b><span></span></div><div class="mp-pill mp-br" id="mpGhost" hidden><b></b><span></span></div>
+          <p class="mp-msg" id="mapMsg" hidden></p></div>
         <div class="scope prof">
           <div class="cv"><span class="cap" id="profCap" data-pl="profil trasy">route profile</span><canvas id="cProfile" role="img" aria-label="Route profile coloured by gradient, with your position" data-pl-aria-label="Profil trasy w kolorach nachylenia, z twoją pozycją"></canvas></div>
           <div class="cv"><span class="cap" data-pl="następne 2 km">next 2 km</span><canvas id="cAhead" role="img" aria-label="Gradient over the next 2 km" data-pl-aria-label="Nachylenie na następnych 2 km"></canvas></div>
@@ -755,7 +771,7 @@ dialog .row{display:flex;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s5);justi
     </section>
     <div class="fascia controls closed" id="controls">
       <span class="keys" id="ctlBtns"></span>
-      <div class="grp opt"><span class="lg" data-pl="widok">view</span><div class="seg" id="viewSeg" title="Switch view (V)" data-pl-title="Zmień widok (V)"><button data-v="data" data-pl="panel">dashboard</button><button data-v="scenic" data-pl="krajobraz">scenic</button><button data-v="split">media</button></div></div>
+      <div class="grp opt"><span class="lg" data-pl="widok">view</span><div class="seg" id="viewSeg" title="Switch view (V)" data-pl-title="Zmień widok (V)"><button data-v="data" data-pl="panel">dashboard</button><button data-v="scenic" data-pl="krajobraz">scenic</button><button data-v="relief" data-pl="3d">3d</button><button data-v="split">media</button></div></div>
       <div class="grp opt"><span class="lg" data-pl="tryb trenażera">trainer mode</span><div class="seg" id="modeSeg"><button data-m="sim" data-pl="sim · nachylenie">sim · gradient</button><button data-m="erg" data-pl="ERG · waty">ERG · watts</button></div></div>
       <div class="grp opt"><span class="lg" id="slLabel" data-pl="trudność trenażera">trainer difficulty</span><div class="step"><button id="stDn" aria-label="Less" data-pl-aria-label="Mniej">−</button><b id="slVal"></b><button id="stUp" aria-label="More" data-pl-aria-label="Więcej">+</button></div></div>
       <span class="spacer"></span>
@@ -3216,13 +3232,15 @@ const store = {
 };
 let oldS = null; try { oldS = JSON.parse(localStorage.getItem('rt.settings') || 'null'); } catch (e) {}
 const freshUser = !oldS && store.get('settings', null) === null;
-const S = Object.assign({ ftp: 250, weight: 75, bike: 9, cda: 0.32, crr: 0.004, difficulty: 100, intensity: 100, mode: 'sim', theme: 'auto', autoPause: true, ghost: true, lang: 'auto', setup: !freshUser, ftpEst: false, favs: [], stravaId: '', stravaSecret: '', view: 'data', remoteBase: '', remoteCode: '' }, oldS || {}, store.get('settings', {}));
+const S = Object.assign({ ftp: 250, weight: 75, bike: 9, cda: 0.32, crr: 0.004, difficulty: 100, intensity: 100, mode: 'sim', theme: 'auto', autoPause: true, ghost: true, lang: 'auto', setup: !freshUser, ftpEst: false, favs: [], stravaId: '', stravaSecret: '', view: 'relief', remoteBase: '', remoteCode: '' }, oldS || {}, store.get('settings', {}));
 // set by the data folder once it exists; storage writes report here so the folder can follow
 const hook = { touch() {}, drop() {} };
 // rider settings that travel with the data folder; a change is only timestamped when one of these really changes, so a fresh browser's defaults never outrank a folder's settings
 const SYNC_KEYS = ['ftp', 'weight', 'bike', 'cda', 'crr', 'difficulty', 'intensity', 'mode', 'theme', 'lang', 'autoPause', 'view', 'setup', 'ftpEst', 'favs', 'ghost'], settingsSig = () => JSON.stringify(SYNC_KEYS.map(k => S[k]));
 if (store.get('settingsSig', null) === null) store.set('settingsSig', settingsSig());
 const saveS = () => { store.set('settings', S); const sig = settingsSig(); if (sig !== store.get('settingsSig', null)) { store.set('settingsSig', sig); store.set('settingsAt', new Date().toISOString()); hook.touch('settings'); } };
+// 3d became the default view (2026-12-18): riders still on the old default, the dashboard, are moved to it once; a choice made after that is kept
+if (!store.get('view3d', 0)) { store.set('view3d', 1); if (S.view === 'data' || !['data', 'scenic', 'relief', 'split'].includes(S.view)) { S.view = 'relief'; saveS(); } }
 const fmtT = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? `${h}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}` : `${m}:${String(x).padStart(2, '0')}`; };
 const km = m => (m / 1000).toFixed(m < 10000 ? 2 : 1);
 const sgn = x => (x > 0.05 ? '+' : x < -0.05 ? '−' : '') + Math.abs(x).toFixed(1);
@@ -4101,9 +4119,12 @@ function judgeTarget(dt, riding, fresh) {
   judge.in = 0; judge.out += dt; if (judge.st !== 'ok' || judge.out >= 3 || ad > 0.2) judge.st = d < 0 ? 'lo' : 'hi';
 }
 let lastTick = performance.now(), acc = 0;
+// the demo rider rides at 20 times real speed, so a whole route can be tried in minutes; a real trainer always rides in real time
+const DEMO_RATE = 20;
 function tick() {
   const now = performance.now(), dt = Math.min(1, (now - lastTick) / 1000); lastTick = now;
-  if (demo && !trainer.connected) demoUpdate(dt);
+  const rate = R.rate = demo && !trainer.connected ? DEMO_RATE : 1;
+  if (demo && !trainer.connected) demoUpdate(dt * rate);
   const fresh = now - live.lastData < 3000, P = fresh ? Math.max(0, live.power) : 0;
   if (!fresh) live.cad = 0;
   if (now - live.lastHr > 5000) live.hr = 0;
@@ -4112,16 +4133,18 @@ function tick() {
   R.tickAt = now;
   if (R.route) {
     const p = pos(); R.planW = targetW(p);
-    if (R.ergCmd == null) R.ergCmd = R.planW; else R.ergCmd += clamp(R.planW - R.ergCmd, -20 * dt, 20 * dt);
+    if (R.ergCmd == null) R.ergCmd = R.planW; else R.ergCmd += clamp(R.planW - R.ergCmd, -20 * dt * rate, 20 * dt * rate);
     if (R.running && !R.finished) {
       if (!R.paused) {
         if (demo && !trainer.connected) R.demo = true;
         if (S.autoPause && P < 5 && R.v < 0.6) { R.zero += dt; if (R.zero > 3) { pause(true); return; } } else R.zero = 0;
-        const m = mass() + 1, F = P / Math.max(R.v, 1.5) - resist(R.v, p.grade);
-        R.v = clamp(R.v + F / m * dt, 0, 25); if (P === 0 && R.v < 0.4) R.v = Math.max(0, R.v - 0.2 * dt);
-        const d0 = R.dist, t0 = R.t; R.dist = Math.min(R.len, R.dist + R.v * dt); R.t += dt; R.kj += P * dt / 1000;
-        while (R.dist >= R.splits.length * 100) { const mk = R.splits.length * 100; R.splits.push(R.dist > d0 ? t0 + (R.t - t0) * (mk - d0) / (R.dist - d0) : R.t); }
-        const e = at(R.route, R.a + R.dist).ele; if (e > R.lastEle) R.climbed += e - R.lastEle; R.lastEle = e;
+        // at more than real speed the ride is stepped in real-size steps, so the speed doesn't overshoot
+        for (let k = 0; k < rate && R.dist < R.len - 0.01; k++) {
+          const m = mass() + 1, g = k ? at(R.route, R.a + R.dist).grade : p.grade, F = P / Math.max(R.v, 1.5) - resist(R.v, g);
+          R.v = clamp(R.v + F / m * dt, 0, 25); if (P === 0 && R.v < 0.4) R.v = Math.max(0, R.v - 0.2 * dt);
+          const d0 = R.dist, t0 = R.t; R.dist = Math.min(R.len, R.dist + R.v * dt); R.t += dt; R.kj += P * dt / 1000;
+          while (R.dist >= R.splits.length * 100) { const mk = R.splits.length * 100; R.splits.push(R.dist > d0 ? t0 + (R.t - t0) * (mk - d0) / (R.dist - d0) : R.t); }
+          const e = at(R.route, R.a + R.dist).ele; if (e > R.lastEle) R.climbed += e - R.lastEle; R.lastEle = e; }
         if (R.dist >= R.len - 0.01) { render(true); finish(true); return; }
         if (now - R.lastSave > 20000) saveRide();
       } else if (R.auto) { if (P > 30) { R.push += dt; if (R.push > 1) { R.push = 0; go(); toast(tl('Rolling again', 'Jedziemy dalej'), 1500); } } else R.push = 0; R.v = 0; }
@@ -4496,11 +4519,13 @@ $('#s-ghost').checked = S.ghost; $('#s-ghost').onchange = e => { S.ghost = e.tar
 
 /* ================= scenic view ================= */
 const scene = { crank: 0, last: 0, drawn: 0, on: 0, best: 0, cl: null, done: null, th: null, e0: null, roll: 0, rt: null, t0: 0 };
-const nextView = () => { S.view = { data: 'scenic', scenic: 'split', split: 'data' }[S.view] || 'data'; saveS(); syncView(); };
+const nextView = () => { S.view = { data: 'scenic', scenic: 'relief', relief: 'split', split: 'data' }[S.view] || 'data'; saveS(); syncView(); };
 const hsh = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+// 3d needs a real place, WebGL and the elevation tiles; where any is missing the same choice shows the scenic view
+const effView = () => S.view === 'relief' && (!realPlace(R.route) || !rel.ok || (rel.fails >= 3 && !rel.loaded)) ? 'scenic' : S.view;
 function syncView() {
-  $$('#viewSeg button').forEach(b => press(b, b.dataset.v === S.view));
-  $('#dash').classList.toggle('scenic', S.view === 'scenic'); $('#dash').classList.toggle('split', S.view === 'split');
+  const v = effView(); $$('#viewSeg button').forEach(b => press(b, b.dataset.v === S.view));
+  $('#dash').classList.toggle('scenic', v === 'scenic'); $('#dash').classList.toggle('split', v === 'split'); $('#dash').classList.toggle('relief', v === 'relief');
   if (S.view === 'split') mRender();
   requestAnimationFrame(() => render(true));
 }
@@ -4535,8 +4560,8 @@ function drawScene(now) {
   const T = css(), r = R.route, hd = headings(r), riding = R.running && !R.paused && !R.finished, still = calm.matches;
   const dt = scene.last ? Math.min(0.1, (now - scene.last) / 1000) : 0; scene.last = now;
   if (scene.rt !== r.id || R.t < scene.t0 - 1) { scene.on = scene.best = 0; scene.cl = scene.done = null; scene.th = scene.e0 = scene.x = scene.gx = null; scene.roll = scene.lean = scene.v = 0; } scene.rt = r.id; scene.t0 = R.t;
-  const want = clamp(R.dist + (riding ? R.v * clamp((now - (R.tickAt || now)) / 1000, 0, 0.5) : 0), 0, R.len);
-  scene.v = riding ? scene.v + (R.v - scene.v) * Math.min(1, dt * 4) : 0;
+  const rr = R.rate || 1, want = clamp(R.dist + (riding ? R.v * rr * clamp((now - (R.tickAt || now)) / 1000, 0, 0.5) : 0), 0, R.len);
+  scene.v = riding ? scene.v + (R.v * rr - scene.v) * Math.min(1, dt * 4) : 0;
   if (scene.x == null || !riding || Math.abs(want - scene.x) > 25) scene.x = want; else scene.x = clamp(Math.max(scene.x, scene.x + scene.v * dt + (want - scene.x - scene.v * dt) * Math.min(1, dt * 2.5)), 0, R.len);
   const ax = R.a + scene.x, v = scene.v;
   const nL = r.n - 1, lerp = (a, s) => { const q = clamp(s / 10, 0, nL - 0.0001), i = Math.floor(q); return a[i] + (a[i + 1] - a[i]) * (q - i); }, E = s => lerp(r.ele, s), H = s => lerp(hd, s), G = s => r.grade[clamp(Math.round(s / 10), 0, nL)];
@@ -4587,8 +4612,8 @@ function drawScene(now) {
     if (seen(xb)) arch(xb - camS, 'top', `${tl('top', 'szczyt')} ${cl.no}`); }
   if (seen(R.b) && R.b < r.total + 1) arch(R.b - camS, 'finish', tl('finish', 'meta'));
   if (riding && live.cad > 0) scene.crank += live.cad / 60 * 2 * Math.PI * dt;
-  const tNow = R.t + (riding ? clamp((now - (R.tickAt || now)) / 1000, 0, 0.5) : 0), gi = R.t > 0 ? ghostInfo(tNow) : null;
-  if (gi) { const gv = riding ? gi.gv : 0;
+  const tNow = R.t + (riding ? rr * clamp((now - (R.tickAt || now)) / 1000, 0, 0.5) : 0), gi = R.t > 0 ? ghostInfo(tNow) : null;
+  if (gi) { const gv = riding ? gi.gv * rr : 0;
     if (scene.gx == null || !riding || Math.abs(gi.gx - scene.gx) > 25) scene.gx = gi.gx; else scene.gx += gv * dt + (gi.gx - scene.gx - gv * dt) * Math.min(1, dt * 2.5);
     gi.gx = scene.gx; } else scene.gx = null;
   if (S.ghost && gi && gi.gx != null) { const z = gi.gx - camS, gap = gi.gx - ax; if (z > 2 && z < 1500) {
@@ -4640,10 +4665,183 @@ function drawScene(now) {
 }
 function sceneLoop(now) {
   requestAnimationFrame(sceneLoop);
-  if (S.view !== 'scenic' || !R.route || document.hidden || !$('#v-ride').classList.contains('on') || now - scene.drawn < (calm.matches ? 1000 : 6)) return;
+  if (effView() !== 'scenic' || !R.route || document.hidden || !$('#v-ride').classList.contains('on') || now - scene.drawn < (calm.matches ? 1000 : 6)) return;
   scene.drawn = now; drawScene(now);
 }
 requestAnimationFrame(sceneLoop);
+/* ================= 3d view: the real land around the route, drawn here ================= */
+// The shape of the land comes from Mapterhorn's free elevation tiles (no key), fetched around the rider as the ride goes on,
+// only while this view is open. Mapterhorn sees which tiles are asked for, so roughly where the route is. Everything else is drawn here with WebGL.
+const DEM_URL = 'https://tiles.mapterhorn.com/{z}/{x}/{y}.webp', DEMZ = 12, DEMN = 256, FOG = [0.168, 0.192, 0.208];
+const rel = { gl: null, ok: true, terr: null, road: null, idx: null, tiles: new Map(), rt: null, o: null, roadBuf: null, roadN: 0, roadDirty: true, roadAt: 0,
+  x: null, v: 0, gx: null, th: null, alt: null, last: 0, drawn: 0, pillAt: 0, fails: 0, loaded: 0 };
+const realPlace = r => r && r.kind !== 'training';
+const mapMsg = (txt, over) => { const m = $('#mapMsg'); m.hidden = !txt; m.textContent = txt || ''; m.classList.toggle('over', !!over); };
+// small matrix helpers, column-major as WebGL wants them
+const m4 = {
+  persp(fy, a, n, f) { const t = 1 / Math.tan(fy / 2), nf = 1 / (n - f); return new Float32Array([t / a, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) * nf, -1, 0, 0, 2 * f * n * nf, 0]); },
+  look(e, c, u) { let zx = e[0] - c[0], zy = e[1] - c[1], zz = e[2] - c[2], l = Math.hypot(zx, zy, zz); zx /= l; zy /= l; zz /= l;
+    let xx = u[1] * zz - u[2] * zy, xy = u[2] * zx - u[0] * zz, xz = u[0] * zy - u[1] * zx; l = Math.hypot(xx, xy, xz); xx /= l; xy /= l; xz /= l;
+    const yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+    return new Float32Array([xx, yx, zx, 0, xy, yy, zy, 0, xz, yz, zz, 0, -(xx * e[0] + xy * e[1] + xz * e[2]), -(yx * e[0] + yy * e[1] + yz * e[2]), -(zx * e[0] + zy * e[1] + zz * e[2]), 1]); },
+  mul(a, b) { const o = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; }
+};
+// local metres around the route's start: x east, y up, z south
+const relXZ = (lat, lon) => [(lon - rel.o.lon) * rel.o.kx, -(lat - rel.o.lat) * 110540];
+const tileOf = (lat, lon, z = DEMZ) => { const n = 2 ** z, s = Math.sin(lat * Math.PI / 180); return [(lon + 180) / 360 * n, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n]; };
+const latOfY = (y, z = DEMZ) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / 2 ** z))) * 180 / Math.PI;
+// height of the land from the loaded tiles, in the same grid the mesh is made of; null where nothing is loaded
+function demH(lat, lon) { const [X, Y] = tileOf(lat, lon), t = rel.tiles.get(Math.floor(X) + ',' + Math.floor(Y)); if (!t || !t.h) return null;
+  const u = (X - t.tx) * (DEMN - 1), v = (Y - t.ty) * (DEMN - 1), i = Math.min(DEMN - 2, Math.floor(u)), j = Math.min(DEMN - 2, Math.floor(v)), fu = u - i, fv = v - j, h = t.h, k = j * DEMN + i;
+  return (h[k] * (1 - fu) + h[k + 1] * fu) * (1 - fv) + (h[k + DEMN] * (1 - fu) + h[k + DEMN + 1] * fu) * fv; }
+function relShader(vs, fs) { const g = rel.gl, mk = (t, s) => { const sh = g.createShader(t); g.shaderSource(sh, s); g.compileShader(sh); if (!g.getShaderParameter(sh, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(sh)); return sh; };
+  const p = g.createProgram(); g.attachShader(p, mk(g.VERTEX_SHADER, vs)); g.attachShader(p, mk(g.FRAGMENT_SHADER, fs)); g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(p));
+  const loc = {}; for (const [, n] of vs.matchAll(/attribute \w+ (\w+);/g)) loc[n] = g.getAttribLocation(p, n);
+  for (const [, n] of (vs + fs).matchAll(/uniform \w+ (\w+);/g)) loc[n] = g.getUniformLocation(p, n);
+  return { p, loc }; }
+function relInit() {
+  if (rel.gl || !rel.ok) return !!rel.gl;
+  const cv = $('#c3d'), g = cv.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: false });
+  if (!g || !g.getExtension('OES_standard_derivatives')) { rel.ok = false; mapMsg(tl('This browser can\'t draw the 3D view. Press V for another view.', 'Ta przeglądarka nie narysuje widoku 3D. Naciśnij V, żeby zmienić widok.')); return false; }
+  rel.gl = g;
+  rel.terr = relShader(`attribute vec3 p; attribute vec3 n; uniform mat4 mvp; uniform vec3 cam; varying vec3 vn; varying float vh; varying float vd;
+    void main(){ vn=n; vh=p.y; vd=distance(p,cam); gl_Position=mvp*vec4(p,1.0); }`,
+  `#extension GL_OES_standard_derivatives : enable
+    precision highp float; varying vec3 vn; varying float vh; varying float vd; uniform vec3 sun; uniform vec3 fogc; uniform vec2 hr;
+    void main(){ vec3 N=normalize(vn); float l=clamp(dot(N,sun),0.0,1.0); float t=clamp((vh-hr.x)/max(1.0,hr.y-hr.x),0.0,1.0);
+      vec3 base=mix(vec3(0.15,0.19,0.16),vec3(0.27,0.28,0.26),t); base=mix(base,vec3(0.30,0.29,0.27),smoothstep(0.30,0.65,1.0-N.y));
+      vec3 c=base*(0.32+0.95*l);
+      float cl=vh/50.0, w=fwidth(cl), line=1.0-smoothstep(0.0,w*1.3,abs(fract(cl-0.5)-0.5));
+      c=mix(c,c*1.5+0.035,line*0.5*(1.0-smoothstep(1500.0,6000.0,vd)));
+      float f=1.0-exp(-vd/5200.0); gl_FragColor=vec4(mix(c,fogc,clamp(f*f*1.15,0.0,1.0)),1.0); }`);
+  // asphalt with an edge line on each side in the gradient's colour, as in the scenic view; ridden road keeps grey edges
+  rel.road = relShader(`attribute vec3 p; attribute vec3 c; attribute float d; attribute float s; uniform mat4 mvp; uniform vec3 cam; uniform float done; varying vec3 vc; varying float vd; varying float vs;
+    void main(){ vc = d < done ? vec3(0.50,0.52,0.51) : c; vs=s; vd=distance(p,cam); gl_Position=mvp*vec4(p,1.0); }`,
+  `precision highp float; varying vec3 vc; varying float vd; varying float vs; uniform vec3 fogc;
+    void main(){ float e=smoothstep(0.80,0.86,abs(vs)); vec3 col=mix(vec3(0.20,0.22,0.23),vc,e);
+      float f=1.0-exp(-vd/5200.0); gl_FragColor=vec4(mix(mix(col,vc,smoothstep(300.0,1200.0,vd)),fogc,clamp(f*f*1.15,0.0,1.0)),1.0); }`);
+  // one index list serves every tile: two triangles per grid cell
+  const ix = new Uint16Array((DEMN - 1) * (DEMN - 1) * 6); let k = 0;
+  for (let j = 0; j < DEMN - 1; j++) for (let i = 0; i < DEMN - 1; i++) { const a = j * DEMN + i; ix.set([a, a + DEMN, a + 1, a + 1, a + DEMN, a + DEMN + 1], k); k += 6; }
+  rel.idx = g.createBuffer(); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, rel.idx); g.bufferData(g.ELEMENT_ARRAY_BUFFER, ix, g.STATIC_DRAW);
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); rel.gl = null; rel.tiles.clear(); rel.roadBuf = null; });
+  return true;
+}
+// a tile: decoded to heights, then one mesh with normals, in local metres
+function relTile(tx, ty) {
+  const key = tx + ',' + ty; let t = rel.tiles.get(key); if (t) { t.used = performance.now(); return t; }
+  t = { tx, ty, used: performance.now(), h: null, buf: null }; rel.tiles.set(key, t);
+  const img = new Image(); img.crossOrigin = 'anonymous';
+  img.onload = () => { if (rel.tiles.get(key) !== t) return; const cv = document.createElement('canvas'); cv.width = cv.height = 512; const c = cv.getContext('2d', { willReadFrequently: true }); c.drawImage(img, 0, 0, 512, 512);
+    const px = c.getImageData(0, 0, 512, 512).data, full = new Float32Array(512 * 512); for (let i = 0; i < full.length; i++) full[i] = px[i * 4] * 256 + px[i * 4 + 1] + px[i * 4 + 2] / 256 - 32768;
+    const h = new Float32Array(DEMN * DEMN), sp = 511 / (DEMN - 1);
+    for (let j = 0; j < DEMN; j++) for (let i = 0; i < DEMN; i++) { const u = i * sp, v = j * sp, a = Math.min(510, Math.floor(u)), b = Math.min(510, Math.floor(v)), fu = u - a, fv = v - b, q = b * 512 + a;
+      h[j * DEMN + i] = (full[q] * (1 - fu) + full[q + 1] * fu) * (1 - fv) + (full[q + 512] * (1 - fu) + full[q + 513] * fu) * fv; }
+    t.h = h; relMesh(t); rel.loaded++; rel.roadDirty = true; };
+  img.onerror = () => { rel.fails++; t.failed = true; };
+  img.src = DEM_URL.replace('{z}', DEMZ).replace('{x}', tx).replace('{y}', ty);
+  return t;
+}
+function relMesh(t) {
+  const g = rel.gl; if (!g || !rel.o) return; const N = DEMN, h = t.h, v = new Float32Array(N * N * 6), xs = new Float32Array(N), zs = new Float32Array(N);
+  for (let i = 0; i < N; i++) xs[i] = relXZ(rel.o.lat, ((t.tx + i / (N - 1)) / 2 ** DEMZ) * 360 - 180)[0];
+  for (let j = 0; j < N; j++) zs[j] = relXZ(latOfY(t.ty + j / (N - 1)), rel.o.lon)[1];
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = j * N + i, il = Math.max(0, i - 1), ir = Math.min(N - 1, i + 1), jt = Math.max(0, j - 1), jb = Math.min(N - 1, j + 1);
+    const dx = (h[j * N + ir] - h[j * N + il]) / (xs[ir] - xs[il]), dz = (h[jb * N + i] - h[jt * N + i]) / (zs[jb] - zs[jt]), l = Math.hypot(dx, 1, dz);
+    v.set([xs[i], h[k], zs[j], -dx / l, 1 / l, -dz / l], k * 6); }
+  if (t.buf) g.deleteBuffer(t.buf); t.buf = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, t.buf); g.bufferData(g.ARRAY_BUFFER, v, g.STATIC_DRAW);
+}
+// the road: a 6 m ribbon on the land (or on the route's own heights where no land is loaded), coloured by gradient
+function relRoad(r) {
+  const g = rel.gl, i0 = Math.max(0, Math.floor(R.a / 10)), i1 = Math.min(r.n - 1, Math.ceil(R.b / 10)), n = i1 - i0 + 1, v = new Float32Array(n * 2 * 8), hx = rgb => [1, 3, 5].map(k => parseInt(rgb.substr(k, 2), 16) / 255);
+  for (let i = i0; i <= i1; i++) { const a = Math.max(i0, i - 1), b = Math.min(i1, i + 1), [ax, az] = relXZ(r.lat[a], r.lon[a]), [bx, bz] = relXZ(r.lat[b], r.lon[b]), [x, z] = relXZ(r.lat[i], r.lon[i]);
+    let px = -(bz - az), pz = bx - ax; const l = Math.hypot(px, pz) || 1; px = px / l * 2.2; pz = pz / l * 2.2;
+    const y = (demH(r.lat[i], r.lon[i]) ?? r.ele[i]) + 0.8, c = hx(gcol(r.grade[i])), k = (i - i0) * 16;
+    v.set([x - px, y, z - pz, ...c, r.dist[i], -1, x + px, y, z + pz, ...c, r.dist[i], 1], k); }
+  if (!rel.roadBuf) rel.roadBuf = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, rel.roadBuf); g.bufferData(g.ARRAY_BUFFER, v, g.STATIC_DRAW); rel.roadN = n * 2; rel.roadDirty = false;
+}
+function relRoute(r) {
+  rel.rt = r.id; rel.x = rel.gx = rel.th = rel.alt = null; rel.roadDirty = true;
+  if (!rel.o || Math.abs(rel.o.lat - r.lat[0]) > 1 || Math.abs(rel.o.lon - r.lon[0]) > 1) { rel.o = { lat: r.lat[0], lon: r.lon[0], kx: 111320 * Math.cos(r.lat[0] * Math.PI / 180) };
+    const g = rel.gl; for (const t of rel.tiles.values()) if (t.buf) g.deleteBuffer(t.buf); rel.tiles.clear(); }
+  let lo = Infinity, hi = -Infinity; for (let i = 0; i < r.n; i++) { lo = Math.min(lo, r.ele[i]); hi = Math.max(hi, r.ele[i]); } rel.hr = [lo - 150, hi + 400];
+}
+// keep the tiles around the rider and the road ahead; forget ones left far behind
+function relNeed(r, ax) {
+  const want = new Set(), add = (lat, lon) => { const [X, Y] = tileOf(lat, lon); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) want.add((Math.floor(X) + dx) + ',' + (Math.floor(Y) + dy)); };
+  const p = at(r, ax); add(p.lat, p.lon); const q = at(r, Math.min(R.b, ax + 4000)); add(q.lat, q.lon);
+  for (const k of want) { const [tx, ty] = k.split(',').map(Number); relTile(tx, ty); }
+  const now = performance.now(); for (const [k, t] of rel.tiles) if (!want.has(k) && now - t.used > 60000) { if (t.buf && rel.gl) rel.gl.deleteBuffer(t.buf); rel.tiles.delete(k); }
+}
+function relFrame(now) {
+  const r = R.route; if (!r) return;
+  if (!realPlace(r)) { mapMsg(tl('This workout isn\'t a real place, so it has no 3D view. Press V for another view.', 'Ten trening nie jest prawdziwym miejscem, więc nie ma widoku 3D. Naciśnij V, żeby zmienić widok.')); return; }
+  if (!relInit()) return; if (rel.rt !== r.id) relRoute(r);
+  const g = rel.gl, cv = $('#c3d'), dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight; if (W < 40 || H < 40) return;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const riding = R.running && !R.paused && !R.finished, dt = rel.last ? Math.min(0.1, (now - rel.last) / 1000) : 0; rel.last = now;
+  // you: carried on between ticks at the current speed (and rate), as in the scenic view
+  const rr = R.rate || 1, lag = riding ? rr * clamp((now - (R.tickAt || now)) / 1000, 0, 0.5) : 0, want = clamp(R.dist + R.v * lag, 0, R.len);
+  rel.v = riding ? rel.v + (R.v * rr - rel.v) * Math.min(1, dt * 4) : 0;
+  if (rel.x == null || !riding || Math.abs(want - rel.x) > 25) rel.x = want; else rel.x = clamp(Math.max(rel.x, rel.x + rel.v * dt + (want - rel.x - rel.v * dt) * Math.min(1, dt * 2.5)), 0, R.len);
+  const ax = R.a + rel.x, p = at(r, ax), hd = headings(r), Hd = s => { const q = clamp(s / 10, 0, r.n - 1.0001), i = Math.floor(q); return hd[i] + (hd[i + 1] - hd[i]) * (q - i); };
+  relNeed(r, ax); if (rel.roadDirty && now - rel.roadAt > 400) { rel.roadAt = now; relRoad(r); }
+  const thT = (Hd(ax + 30) + Hd(ax + 90)) / 2; rel.th = rel.th == null || Math.abs(thT - rel.th) > 2 ? thT : rel.th + (thT - rel.th) * Math.min(1, dt * 1.6);
+  // the drone: 12 m behind along the direction of travel, 4.5 m above the land, climbing over anything that would hide the rider
+  const BACK = 12, UP = 4.5, LOOK = 28, fx = Math.sin(rel.th), fz = -Math.cos(rel.th), [rx, rz] = relXZ(p.lat, p.lon), ry = (demH(p.lat, p.lon) ?? p.ele) + 0.8;
+  const hAt = (x, z) => { const lat = rel.o.lat - z / 110540, lon = rel.o.lon + x / rel.o.kx; return demH(lat, lon) ?? ry; };
+  const ex = rx - fx * BACK, ez = rz - fz * BACK; let ey = hAt(ex, ez) + UP; for (const f of [0.33, 0.66]) ey = Math.max(ey, hAt(rx - fx * BACK * f, rz - fz * BACK * f) + 2.5, ry + 2.5);
+  rel.alt = rel.alt == null || Math.abs(ey - rel.alt) > 60 ? ey : rel.alt + (ey - rel.alt) * Math.min(1, dt * 2);
+  const eye = [ex, rel.alt, ez], tgt = [rx + fx * LOOK, hAt(rx + fx * LOOK, rz + fz * LOOK) + 1, rz + fz * LOOK], FOV = 56 * Math.PI / 180;
+  const proj = m4.persp(FOV, W / H, 1, 16000), view = m4.look(eye, tgt, [0, 1, 0]), mvp = m4.mul(proj, view);
+  g.viewport(0, 0, cv.width, cv.height); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT); g.enable(g.DEPTH_TEST); g.depthFunc(g.LEQUAL); g.enable(g.CULL_FACE); g.cullFace(g.BACK); g.frontFace(g.CCW);
+  const sun = [-0.55, 0.52, 0.65], sl = Math.hypot(...sun);
+  { const s = rel.terr, L = s.loc; g.useProgram(s.p); g.uniformMatrix4fv(L.mvp, false, mvp); g.uniform3fv(L.cam, eye); g.uniform3fv(L.sun, sun.map(c => c / sl)); g.uniform3fv(L.fogc, FOG); g.uniform2fv(L.hr, rel.hr);
+    g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, rel.idx); g.enableVertexAttribArray(L.p); g.enableVertexAttribArray(L.n);
+    for (const t of rel.tiles.values()) { if (!t.buf) continue; g.bindBuffer(g.ARRAY_BUFFER, t.buf); g.vertexAttribPointer(L.p, 3, g.FLOAT, false, 24, 0); g.vertexAttribPointer(L.n, 3, g.FLOAT, false, 24, 12); g.drawElements(g.TRIANGLES, (DEMN - 1) * (DEMN - 1) * 6, g.UNSIGNED_SHORT, 0); }
+    g.disableVertexAttribArray(L.n); }
+  if (rel.roadBuf) { const s = rel.road, L = s.loc; g.disable(g.CULL_FACE); g.enable(g.POLYGON_OFFSET_FILL); g.polygonOffset(-2, -4); g.useProgram(s.p);
+    g.uniformMatrix4fv(L.mvp, false, mvp); g.uniform3fv(L.cam, eye); g.uniform3fv(L.fogc, FOG); g.uniform1f(L.done, ax);
+    g.bindBuffer(g.ARRAY_BUFFER, rel.roadBuf); for (const [n, sz, off] of [['p', 3, 0], ['c', 3, 12], ['d', 1, 24], ['s', 1, 28]]) { g.enableVertexAttribArray(L[n]); g.vertexAttribPointer(L[n], sz, g.FLOAT, false, 32, off); }
+    g.drawArrays(g.TRIANGLE_STRIP, 0, rel.roadN); for (const n of ['c', 'd', 's']) g.disableVertexAttribArray(L[n]); g.disable(g.POLYGON_OFFSET_FILL); }
+  // riders, tags and climb tops on a flat layer above, with the scenic view's own rider
+  const [c] = fit($('#c3dFx')), T = css(), ppm = (H / 2) / Math.tan(FOV / 2);
+  const P = (x, y, z) => { const cx = mvp[0] * x + mvp[4] * y + mvp[8] * z + mvp[12], cy = mvp[1] * x + mvp[5] * y + mvp[9] * z + mvp[13], cw = mvp[3] * x + mvp[7] * y + mvp[11] * z + mvp[15];
+    return cw <= 1 ? null : [(cx / cw * 0.5 + 0.5) * W, (1 - (cy / cw * 0.5 + 0.5)) * H, ppm / cw]; };
+  const tag = (X, Y, txt, dark) => { c.font = `500 13px ${FONT}`; const tw = c.measureText(txt).width + 14; c.fillStyle = dark ? T.ink : 'rgba(9,10,10,.72)'; rrect(c, X - tw / 2, Y - 26, tw, 21, 2); c.fill(); c.fillStyle = dark ? T.panel : T.ink; c.textAlign = 'center'; c.fillText(txt, X, Y - 11); };
+  for (const cl of r.climbs) { const xb = r.dist[cl.b]; if (xb < ax + 30 || xb > ax + 6000 || xb > R.b) continue; const [tx, tz] = relXZ(r.lat[cl.b], r.lon[cl.b]), s = P(tx, (demH(r.lat[cl.b], r.lon[cl.b]) ?? r.ele[cl.b]) + 1, tz); if (!s) continue;
+    c.strokeStyle = T.ink; c.globalAlpha = .7; c.lineWidth = 1; c.beginPath(); c.moveTo(s[0] + .5, s[1]); c.lineTo(s[0] + .5, s[1] - 28); c.stroke(); c.globalAlpha = 1; tag(s[0], s[1] - 28, `${tl('top', 'szczyt')} ${cl.no} · ${Math.round(r.ele[cl.b])} m`, true); }
+  if (riding && live.cad > 0) rel.crank = (rel.crank || 0) + live.cad / 60 * 2 * Math.PI * dt;
+  const gi = R.t > 0 && S.ghost ? ghostInfo(R.t + lag) : null;
+  if (gi) { const gv = riding ? gi.gv * rr : 0; if (rel.gx == null || !riding || Math.abs(gi.gx - rel.gx) > 25) rel.gx = gi.gx; else rel.gx += gv * dt + (gi.gx - rel.gx - gv * dt) * Math.min(1, dt * 2.5);
+    const q = at(r, rel.gx), gap = rel.gx - ax, [gx, gz] = relXZ(q.lat, q.lon), s = Math.abs(gap) > 1.5 || true ? P(gx - fz * 1.2, (demH(q.lat, q.lon) ?? q.ele) + 0.8, gz + fx * 1.2) : null;
+    if (s) { if (s[2] > 1.5) riderBack(c, s[0], s[1], s[2], (rel.crank || 0) + 1, 0, T, true); tag(s[0], s[1] - Math.max(8, 1.9 * s[2]) - 6, `${gi.lab === 'best' ? tl('your best', 'twój rekord') : 'plan'} · ${Math.round(gap)} m`); } }
+  else rel.gx = null;
+  { const s = P(rx, ry, rz); if (s) riderBack(c, s[0], s[1], s[2], rel.crank || 0, 0, T, false); }
+  if (now - rel.pillAt > 240) { rel.pillAt = now; relPills(r, ax, gi);
+    if (rel.fails && !rel.loaded) mapMsg(tl('The land around the route couldn\'t be loaded, so only the road is shown.', 'Nie udało się wczytać terenu wokół trasy, więc widać tylko drogę.'), true); }
+}
+const mapPill = (id, big, small, col) => { const el = $(id); if (big == null) { el.hidden = true; return; } el.hidden = false; const b = el.querySelector('b'); b.textContent = big; b.style.color = col || ''; el.querySelector('span').textContent = small; };
+function relPills(r, ax, gi) {
+  const g0 = at(r, ax).grade, n5 = Math.min(r.total, ax + 500), g5 = n5 > ax + 20 ? (at(r, n5).ele - at(r, ax).ele) / (n5 - ax) * 100 : g0;
+  mapPill('#mpGrade', `${sgn(g0)}%`, `${tl('next 500 m', 'następne 500 m')} ${sgn(g5)}%`, gcol(g0));
+  const inC = r.climbs.find(cl => ax >= r.dist[cl.a] && ax <= r.dist[cl.b]), nx = r.climbs.find(cl => r.dist[cl.a] > ax && r.dist[cl.a] < R.b);
+  const [t1, t2] = inC ? [`${km(r.dist[inC.b] - ax)} km`, tl(`to the top of climb ${inC.no}`, `do szczytu podjazdu ${inC.no}`)] : nx ? [`${km(r.dist[nx.a] - ax)} km`, `${tl('to climb', 'do podjazdu')} ${nx.no} · ${nx.avg.toFixed(1)}%`] : [`${km(Math.max(0, R.b - ax))} km`, tl('to the finish', 'do mety')];
+  mapPill('#mpNext', t1, t2);
+  if (gi && gi.lab === 'best' && rel.gx != null) { const gap = rel.gx - ax, ad = Math.abs(gap);
+    mapPill('#mpGhost', ad < 1000 ? `${Math.round(ad)} m` : `${km(ad)} km`, `${gap > 1.5 ? tl('your shadow is ahead', 'twój cień jest z przodu') : gap < -1.5 ? tl('your shadow is behind', 'twój cień jest z tyłu') : tl('level with your shadow', 'równo z twoim cieniem')} · ${fmtT(R.pb.time)}`, gap < -1.5 ? 'var(--g-ok)' : null); }
+  else mapPill('#mpGhost', null);
+  const paused = R.running && R.paused && !R.finished; if (paused) mapMsg(R.auto ? tl('Pedal to go on', 'Pedałuj, żeby jechać dalej') : tl('Paused', 'Pauza'), true); else if ($('#mapMsg').classList.contains('over') && !(rel.fails && !rel.loaded)) mapMsg('');
+}
+function relLoop(now) {
+  requestAnimationFrame(relLoop);
+  // a new route gets a fresh try at the tiles; the view falls back to scenic and back again as the conditions change
+  const id = R.route && R.route.id; if (id !== rel.tryRt) { rel.tryRt = id; rel.fails = rel.loaded = 0; }
+  const ev = effView(); if (ev !== rel.ev) { rel.ev = ev; syncView(); }
+  if (ev !== 'relief' || !R.route || document.hidden || !$('#v-ride').classList.contains('on') || now - rel.drawn < (calm.matches ? 1000 : 14)) return;
+  rel.drawn = now; try { relFrame(now); } catch (e) { console.warn('3d', e); }
+}
+requestAnimationFrame(relLoop);
 
 /* ================= media: something to watch or hear while riding ================= */
 // Every source here is free. None carries adverts except the world radio directory, which says so. Nothing is requested from any of them until the rider picks one.
@@ -5025,7 +5223,7 @@ $('#bImport').onchange = async e => {
 };
 
 /* ================= boot ================= */
-window.FV = { ftmsPower, ftmsSim, fecMsg, fecPowerPage, fecGradePage, steadySpeed, curveAt, parseLink, tcx, codeFrom, get R() { return R; }, get rides() { return rides; }, get routes() { return routes; }, get folder() { return folder; }, get strava() { return strava; }, get scene() { return scene; } };
+window.FV = { ftmsPower, ftmsSim, fecMsg, fecPowerPage, fecGradePage, steadySpeed, curveAt, parseLink, tcx, codeFrom, get R() { return R; }, get rides() { return rides; }, get routes() { return routes; }, get folder() { return folder; }, get strava() { return strava; }, get scene() { return scene; }, get rel() { return rel; } };
 async function migrate() {
   let oldRoutes = null, oldHist = null;
   try { oldRoutes = JSON.parse(localStorage.getItem('rt.races') || 'null'); oldHist = JSON.parse(localStorage.getItem('rt.history') || 'null'); } catch (e) {}
