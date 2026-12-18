@@ -16,7 +16,7 @@ An indoor training app for smart trainers (built for Garmin Tacx) that runs enti
 - Rides GPX routes on your trainer over Bluetooth (FTMS, with Tacx FE-C fallback): **Sim** mode sends the road's gradient, **ERG** mode holds target watts.
 - Builds a pacing plan from your FTP: targets for every climb, a flat target, and a ghost to race.
 - **Shadow rider:** once you have finished a route, your fastest ride on it rides along as a grey shadow. The scenic view tags it with its distance, and a corner readout says how far ahead or behind it is and what its time was. Switch it off in Settings → Preferences; the comparison then goes back to the plan.
-- Three views while riding, switched with **V**: the **dashboard**; **scenic**, where a drone follows the rider down the road, with the route's own bends and gradients, a counter for how long you have held the target, and the result of each climb as you top it; and **media**, with the numbers in a quarter of the screen and something to watch or hear in the rest.
+- Four views while riding, switched with **V**: the **dashboard**; **scenic**, where a drone follows the rider down the road, with the route's own bends and gradients, a counter for how long you have held the target, and the result of each climb as you top it; **3d**, where the drone follows you over the real land around the route, drawn in 3D from elevation data with the road in its gradient colours (real routes only, needs internet); and **media**, with the numbers in a quarter of the screen and something to watch or hear in the rest.
 - **Phone remote**: press *Phone*, scan the QR code, control the ride from the handlebars. It also carries the media keys: play and pause, previous and next, volume, and your favourites to start with one press.
 - Pause, auto-pause, save for later and resume; every ride saves itself as you go.
 - **Rides** lists every ride. Delete one from its row, or press *select rides* to tick several and delete them together.
@@ -120,3 +120,5 @@ Polish copy is informal, avoids gendered verb forms, and keeps the decimal point
 MIT licence (see [LICENSE](LICENSE)).
 
 Includes [PeerJS](https://peerjs.com) (MIT) for the phone remote and [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase (MIT).
+
+The **3d** view is drawn by homeek itself (WebGL) from elevation tiles by [Mapterhorn](https://mapterhorn.com/attribution). They are fetched only while the view is open, a few at a time around the rider; Mapterhorn sees which tiles are asked for, so roughly where the route is. There are no photos, no map library and no key.
